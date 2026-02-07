@@ -123,7 +123,7 @@ const Vision = () => {
               </div>
               
               <p className="text-sm text-white/40 mt-8">
-                NVIDIA Inception Program Applicant · Building Physics Studio LLC
+                Building Physics Studio LLC · Massachusetts
               </p>
             </div>
           </div>

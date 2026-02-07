@@ -8,9 +8,9 @@ const Problem = () => {
         <div className="text-center mb-20">
           <p className="text-cyan-400 text-sm font-medium tracking-widest uppercase mb-4">The Problem</p>
           <h2 className="text-4xl md:text-5xl lg:text-6xl font-bold leading-tight max-w-4xl mx-auto">
-            Robots learn <span className="text-white/30">shapes</span>,
+            Robots master <span className="text-white/30">geometry</span>.
             <br />
-            not <span className="gradient-text-subtle">physics</span>
+            <span className="gradient-text-subtle">Physics</span> is the next frontier.
           </h2>
         </div>
 
@@ -40,9 +40,9 @@ const Problem = () => {
                   </svg>
                 </div>
                 <div>
-                  <h3 className="text-xl font-semibold mb-2">Real-world transfer fails</h3>
+                  <h3 className="text-xl font-semibold mb-2">Real-world transfer hits a ceiling</h3>
                   <p className="text-white/50 leading-relaxed">
-                    Robots trained on geometry-only data struggle when deployed where invisible forces—RF signals, heat, sound—dictate behavior.
+                    Robots trained on geometry-only data navigate well—but miss the invisible forces that shape building behaviour: RF signals, heat, sound.
                   </p>
                 </div>
               </div>
