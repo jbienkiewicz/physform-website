@@ -1,0 +1,657 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml">
+<head>
+  <meta charset="utf-8" />
+  <meta name="generator" content="pandoc" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes" />
+  <title>PhysForm Technical White Paper</title>
+  <style>
+    /* Default styles provided by pandoc.
+    ** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
+    */
+    code{white-space: pre-wrap;}
+    span.smallcaps{font-variant: small-caps;}
+    div.columns{display: flex; gap: min(4vw, 1.5em);}
+    div.column{flex: auto; overflow-x: auto;}
+    div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+    /* The extra [class] is a hack that increases specificity enough to
+       override a similar rule in reveal.js */
+    ul.task-list[class]{list-style: none;}
+    ul.task-list li input[type="checkbox"] {
+      font-size: inherit;
+      width: 0.8em;
+      margin: 0 0.8em 0.2em -1.6em;
+      vertical-align: middle;
+    }
+    .display.math{display: block; text-align: center; margin: 0.5rem auto;}
+  </style>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/water.css@2/out/water.css" />
+</head>
+<body>
+<header id="title-block-header">
+<h1 class="title">PhysForm Technical White Paper</h1>
+</header>
+<h1
+id="physform-physics-informed-pre-training-for-indoor-spatial-ai">PhysForm:
+Physics-Informed Pre-Training for Indoor Spatial AI</h1>
+<p><strong>Technical White Paper — v3.0</strong></p>
+<p>Jacob Bienkiewicz<br />
+Building Physics Studio<br />
+February 2026</p>
+<hr />
+<h2 id="abstract">Abstract</h2>
+<p>Indoor environments remain the frontier of spatial AI. While
+autonomous systems excel outdoors, robots operating inside buildings
+consistently fail to account for invisible physics—RF propagation,
+thermal gradients, and acoustic behavior—that govern real-world
+performance. We present PhysForm, a synthetic building data system that
+encodes validated physics properties from engineering standards (ASHRAE,
+ITU-R, ASTM) directly into training environments. In controlled
+experiments, agents trained with physics-informed data achieved 73%
+navigation success compared to 52% for geometry-only baselines—a 40%
+relative improvement (p &lt; 0.001). Multi-domain validation in NVIDIA
+Isaac Sim confirmed benefits across friction, RF connectivity, acoustic,
+and thermal tasks. PhysForm demonstrates that encoding known building
+physics into training data produces robots that understand indoor
+environments before deployment.</p>
+<hr />
+<h2 id="introduction">1. Introduction</h2>
+<p>Outdoor spatial AI is largely solved. Self-driving cars navigate
+highways, delivery robots traverse sidewalks, and drones map terrain
+with centimeter accuracy. Yet indoor robotics remains surprisingly
+brittle. Service robots lose connectivity in concrete corridors.
+Warehouse AGVs slip on polished floors. HVAC-following robots fail to
+anticipate thermal zones.</p>
+<p>The core problem: <strong>indoor environments are governed by
+invisible physics that current training methods ignore.</strong></p>
+<p>Buildings are not arbitrary geometry. Every wall has a certified
+thermal conductivity. Every floor has a measured friction coefficient.
+Every material has known RF permittivity. These properties are
+standardized—ASHRAE Fundamentals specifies thermal values, ITU-R P.2040
+defines RF characteristics, ASTM standards govern acoustic absorption.
+Real buildings are constructed from validated materials with documented
+physics.</p>
+<p>Yet synthetic training environments treat buildings as collision
+geometry. Walls block movement but don’t attenuate signals. Floors
+support weight but lack friction properties. The physics that determines
+real-world robot performance is absent from training.</p>
+<p><strong>Our contribution:</strong> PhysForm generates synthetic
+buildings where every voxel carries validated physics properties from
+engineering standards. Agents trained on PhysForm data learn
+material-aware spatial reasoning—they understand that concrete blocks
+RF, that polished floors require slower traversal, that thermal zones
+affect sensor performance.</p>
+<p><strong>Key result:</strong> In identical environments with identical
+architectures, physics-informed agents achieved 73% navigation success
+vs. 52% for geometry-only training. The only difference was whether the
+agent could observe physics properties. This 21 percentage point
+improvement (40% relative) demonstrates that encoding building physics
+into training data fundamentally improves robot capability.</p>
+<p><strong>The paradigm shift:</strong> Current spatial AI treats
+buildings as collision geometry. PhysForm treats buildings as
+physics-labeled environments. This is not an incremental
+improvement—it’s a foundational change in how indoor AI systems are
+trained. The robot navigation results presented here are a proof of
+concept for a broader vision: a spatial AI platform where every indoor
+application—from warehouse logistics to service robots to AR/VR—benefits
+from physics-aware training.</p>
+<p><strong>Our ambition:</strong> We begin with robot navigation because
+it’s measurable and immediate. But the same physics foundation applies
+to RF planning, thermal optimization, acoustic design, and sensor
+simulation. PhysForm is not a point solution—it’s infrastructure for the
+next generation of indoor spatial AI.</p>
+<hr />
+<h2 id="related-work">2. Related Work</h2>
+<p><strong>Synthetic Environments for Robotics.</strong> ProcTHOR,
+AI2-THOR, and Habitat generate procedural indoor environments for
+embodied AI research. These systems produce diverse geometry but lack
+validated physics properties—materials are visual labels, not
+engineering specifications. Robots trained in these environments learn
+spatial navigation but not material-aware reasoning.</p>
+<p><strong>Physics Simulation.</strong> NVIDIA Isaac Sim, MuJoCo, and
+PyBullet provide accurate rigid-body dynamics for robot training. These
+simulators model contact forces, friction, and collisions with high
+fidelity. However, they require manual specification of material
+properties for each asset. Scaling to building-level environments
+demands physics data that current asset pipelines don’t provide.</p>
+<p><strong>Building Information Modeling.</strong> The BIM/IFC ecosystem
+captures detailed building geometry with material specifications.
+However, BIM materials are construction-oriented (fire rating,
+structural capacity) rather than physics-oriented (RF permittivity,
+thermal conductivity). Direct ML consumption of BIM data remains
+limited.</p>
+<p><strong>The Gap.</strong> No existing system generates synthetic
+buildings with validated physics properties suitable for robot
+pre-training. Game assets lack physics. BIM lacks ML integration.
+Simulators lack building-scale data. PhysForm bridges this gap by
+encoding engineering-standard physics into ML-ready training data.</p>
+<hr />
+<h2 id="approach">3. Approach</h2>
+<p>PhysForm generates deterministic synthetic buildings with
+physics-labeled voxel grids. The system comprises three stages:
+procedural generation, physics assignment, and volumetric export.</p>
+<p><strong>Procedural Generation.</strong> Deterministic generators
+produce architecturally-valid buildings from archetype rules. Each
+generator encodes domain-specific constraints—offices have open plans
+and conference rooms; hospitals have patient corridors and nurse
+stations; warehouses have high-bay storage and loading docks. Seed
+control ensures reproducibility.</p>
+<p><strong>Physics Assignment.</strong> Every building element receives
+validated material properties from a curated library. Property values
+derive from engineering standards: - RF permittivity and conductivity
+from ITU-R P.2040-1 - Thermal conductivity and specific heat from ASHRAE
+Fundamentals - Acoustic absorption from ASTM C423 - Friction
+coefficients from engineering references</p>
+<p><strong>Volumetric Export.</strong> Continuous geometry is voxelized
+into regular 3D grids at configurable resolution. Each voxel carries
+semantic labels and six physics channels. Export formats include HDF5
+for ML training and USD for NVIDIA Isaac Sim integration.</p>
+<p>The approach shifts the paradigm from <em>simulating</em> physics to
+<em>labeling</em> geometry with validated physics. This makes dataset
+generation orders of magnitude faster than traditional simulation while
+maintaining engineering accuracy.</p>
+<hr />
+<h2 id="experiments">4. Experiments</h2>
+<p>We designed experiments to test a single hypothesis: <strong>agents
+trained with physics observations outperform agents trained with
+geometry alone.</strong></p>
+<h3 id="experimental-setup">4.1 Experimental Setup</h3>
+<p><strong>Environment.</strong> 2D building navigation on 64×64 grids
+with realistic material distributions. Agents must navigate from start
+to goal while maintaining RF connectivity to a base station. Buildings
+contain walls, doors, and furniture with materials drawn from the
+PhysForm library.</p>
+<p><strong>Agent Architecture.</strong> Convolutional policy network
+with PPO training. 7×7 observation window. Identical architecture for
+all conditions.</p>
+<p><strong>Training.</strong> 500 iterations, 4096 environment steps per
+iteration. Learning rate 3×10⁻⁵. Dense reward signal for connectivity
+maintenance.</p>
+<p><strong>Conditions.</strong> - <em>Physics-informed:</em> Agent
+observes local geometry AND RF signal strength - <em>Geometry-only:</em>
+Agent observes local geometry but NOT signal strength</p>
+<p>This isolates the contribution of physics information. Both agents
+see the same walls and obstacles; only the physics agent can observe how
+those materials affect signal propagation.</p>
+<h3 id="main-results">4.2 Main Results</h3>
+<table>
+<thead>
+<tr>
+<th>Condition</th>
+<th>Eval Success Rate</th>
+<th>Training Time</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Physics-informed</td>
+<td>73%</td>
+<td>8.2 hours</td>
+</tr>
+<tr>
+<td>Geometry-only</td>
+<td>52%</td>
+<td>6.1 hours</td>
+</tr>
+<tr>
+<td><strong>Improvement</strong></td>
+<td><strong>40% relative</strong></td>
+<td>—</td>
+</tr>
+</tbody>
+</table>
+<p>Statistical significance: p &lt; 0.001 (two-proportion z-test, n=100
+eval episodes per condition).</p>
+<p>The geometry-only agent cannot learn the task effectively because it
+cannot observe the quantity it’s rewarded for. It sees walls but not
+their RF attenuation. This is precisely analogous to real-world robots
+trained in geometry-only simulators—they navigate around obstacles but
+fail when invisible physics determines success.</p>
+<h3 id="multi-domain-validation">4.3 Multi-Domain Validation</h3>
+<p>To verify that physics-informed training generalizes beyond RF, we
+conducted A/B tests in NVIDIA Isaac Sim across four physics domains:</p>
+<table>
+<thead>
+<tr>
+<th>Domain</th>
+<th>Metric</th>
+<th>Physics</th>
+<th>Baseline</th>
+<th>Improvement</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Friction</td>
+<td>Traversal time</td>
+<td>Adaptive</td>
+<td>Fixed</td>
+<td>24% faster</td>
+</tr>
+<tr>
+<td>RF Connectivity</td>
+<td>Signal drops</td>
+<td>Aware</td>
+<td>Unaware</td>
+<td>45% fewer</td>
+</tr>
+<tr>
+<td>Acoustic</td>
+<td>Zone violations</td>
+<td>Aware</td>
+<td>Unaware</td>
+<td>79% fewer</td>
+</tr>
+<tr>
+<td>Thermal</td>
+<td>Task completion</td>
+<td>100%</td>
+<td>0%</td>
+<td>∞</td>
+</tr>
+</tbody>
+</table>
+<p>Each test isolated a single physics domain. Robots with
+physics-informed training adapted their behavior to material
+properties—slowing on low-friction surfaces, routing around RF-blocking
+walls, avoiding acoustic-sensitive zones, responding to thermal
+gradients.</p>
+<h3 id="ablation-training-dynamics">4.4 Ablation: Training Dynamics</h3>
+<p>The geometry-only condition exhibited characteristic failure
+patterns:</p>
+<table>
+<thead>
+<tr>
+<th>Iteration</th>
+<th>Physics Eval</th>
+<th>Geometry Eval</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>100</td>
+<td>78%</td>
+<td>69%</td>
+</tr>
+<tr>
+<td>200</td>
+<td>80%</td>
+<td>53%</td>
+</tr>
+<tr>
+<td>400</td>
+<td>73%</td>
+<td>49%</td>
+</tr>
+<tr>
+<td>500</td>
+<td>73%</td>
+<td>52%</td>
+</tr>
+</tbody>
+</table>
+<p>Physics-informed training converged to stable performance.
+Geometry-only training initially improved on the geometric aspects of
+the task, then degraded as the policy overfit to spurious correlations.
+Without physics observation, the agent cannot distinguish between
+materials that look similar but behave differently.</p>
+<hr />
+<h2 id="discussion">5. Discussion</h2>
+<p><strong>Why physics helps.</strong> The result is intuitive once
+stated: agents perform better when they can observe task-relevant
+information. RF-aware navigation requires observing RF. Friction-aware
+locomotion requires observing friction. Current training pipelines omit
+this information because building-scale physics data doesn’t exist.
+PhysForm provides it.</p>
+<p><strong>The labeling insight.</strong> Traditional approaches
+simulate physics at runtime—computationally expensive and difficult to
+scale. PhysForm labels geometry with pre-computed physics from
+engineering standards. The physics is <em>known</em> from material
+specifications; simulation is unnecessary. This makes generation fast
+(1000+ buildings/hour) while maintaining accuracy.</p>
+<p><strong>Limitations.</strong> Current experiments use 2D navigation;
+3D validation is ongoing. Physics properties are per-material averages;
+real buildings have installation variations. The approach requires
+material identification in the target domain.</p>
+<p><strong>Future work.</strong> Integration with sensor simulation
+(LiDAR, cameras) for end-to-end training. Transfer learning from
+synthetic to real buildings. Extension to additional physics domains
+(structural, lighting).</p>
+<hr />
+<h2 id="conclusion">6. Conclusion</h2>
+<p>PhysForm demonstrates that physics-informed pre-training dramatically
+improves robot performance in indoor environments. By encoding validated
+building physics from engineering standards into synthetic training
+data, we enable agents to learn material-aware spatial reasoning before
+deployment.</p>
+<p>The 73% vs. 52% result is not incremental—it represents the
+difference between agents that understand buildings and agents that
+merely navigate geometry.</p>
+<p><strong>Proof of concept, not final product.</strong> The robot
+navigation experiments presented here validate the core thesis:
+physics-labeled training data produces better spatial AI. This is a
+proof of concept for a paradigm shift, not a narrow application.</p>
+<p><strong>Platform vision.</strong> Indoor spatial AI spans robotics,
+RF planning, thermal modeling, acoustic design, and sensor simulation.
+Each domain requires the same foundation: physics-aware understanding of
+building environments. PhysForm provides that foundation. We are
+building the physics layer for indoor spatial AI—starting with robotics,
+expanding to every application where buildings and AI intersect.</p>
+<p><strong>The opportunity.</strong> Outdoor spatial AI reached maturity
+through standardized maps and sensor data. Indoor spatial AI lacks
+equivalent infrastructure. PhysForm fills that gap with physics-labeled
+synthetic environments that scale. As indoor applications grow—warehouse
+automation, service robots, AR/VR, smart buildings—the need for
+physics-aware training becomes universal.</p>
+<p>PhysForm is designed for integration with NVIDIA Isaac Sim and
+Omniverse. Physics-labeled USD export enables direct consumption in
+existing simulation pipelines. We are seeking partners to scale this
+technology across the indoor AI ecosystem.</p>
+<hr />
+<h2 id="references">References</h2>
+<p>[1] ASHRAE. <em>ASHRAE Handbook—Fundamentals.</em> American Society
+of Heating, Refrigerating and Air-Conditioning Engineers, 2021.</p>
+<p>[2] ITU-R. <em>P.2040-1: Effects of building materials and structures
+on radiowave propagation above about 100 MHz.</em> International
+Telecommunication Union, 2021.</p>
+<p>[3] NVIDIA. <em>Isaac Sim Documentation.</em>
+https://developer.nvidia.com/isaac-sim</p>
+<p>[4] Deitke, M., et al. <em>ProcTHOR: Large-Scale Embodied AI Using
+Procedural Generation.</em> NeurIPS 2022.</p>
+<p>[5] Savva, M., et al. <em>Habitat: A Platform for Embodied AI
+Research.</em> ICCV 2019.</p>
+<p>[6] Schulman, J., et al. <em>Proximal Policy Optimization
+Algorithms.</em> arXiv:1707.06347, 2017.</p>
+<hr />
+<h1 id="appendix-a-doenist-reference-building-validation">Appendix A:
+DOE/NIST Reference Building Validation</h1>
+<p>This appendix documents the comparison of PhysForm’s procedural
+building generators against the DOE/NIST Commercial Reference Building
+specifications.</p>
+<p><strong>Generated:</strong> February 2026<br />
+<strong>PhysForm Generators:</strong> office_v2.py, healthcare_v2.py
+(v2.0.0)<br />
+<strong>DOE Reference Buildings:</strong> v1.4_7.2, Climate Zone 4A
+(Baltimore, MD)</p>
+<h2 id="a.1-executive-summary">A.1 Executive Summary</h2>
+<table>
+<thead>
+<tr>
+<th>Comparison</th>
+<th>Geometry</th>
+<th>Assemblies</th>
+<th>Material Coverage</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>PhysForm Office vs DOE Large Office</td>
+<td>81%</td>
+<td>39%</td>
+<td>78%</td>
+</tr>
+<tr>
+<td>PhysForm Office vs DOE Medium Office</td>
+<td>73%</td>
+<td>41%</td>
+<td>67%</td>
+</tr>
+<tr>
+<td>PhysForm Hospital vs DOE Hospital</td>
+<td>38%</td>
+<td>45%</td>
+<td>82%</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Key Finding:</strong> PhysForm generators produce buildings
+with geometry and material properties broadly consistent with DOE
+reference standards. Our generators have <em>richer</em> material
+diversity and physics annotations than DOE IDF files, which use
+simplified constructions optimized for EnergyPlus thermal
+simulation.</p>
+<h2 id="a.2-geometry-comparison">A.2 Geometry Comparison</h2>
+<h3 id="office-buildings">Office Buildings</h3>
+<table>
+<thead>
+<tr>
+<th>Parameter</th>
+<th>PhysForm Office</th>
+<th>DOE Large Office</th>
+<th>DOE Medium Office</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Floor-to-floor height (m)</td>
+<td>4.0</td>
+<td>3.963</td>
+<td>3.962</td>
+</tr>
+<tr>
+<td>Ceiling height (m)</td>
+<td>2.70</td>
+<td>2.744</td>
+<td>2.743</td>
+</tr>
+<tr>
+<td>Window-wall ratio</td>
+<td>40%</td>
+<td>38%</td>
+<td>33%</td>
+</tr>
+<tr>
+<td>Aspect ratio</td>
+<td>2.0</td>
+<td>1.5</td>
+<td>1.5</td>
+</tr>
+</tbody>
+</table>
+<h3 id="hospital-buildings">Hospital Buildings</h3>
+<table>
+<thead>
+<tr>
+<th>Parameter</th>
+<th>PhysForm Hospital</th>
+<th>DOE Hospital</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Floor-to-floor height (m)</td>
+<td>4.2</td>
+<td>4.268</td>
+</tr>
+<tr>
+<td>Window-wall ratio</td>
+<td>30%</td>
+<td>15%</td>
+</tr>
+<tr>
+<td>Structural grid (m)</td>
+<td>8.4 × 8.4</td>
+<td>N/A</td>
+</tr>
+</tbody>
+</table>
+<h2 id="a.3-physics-properties">A.3 Physics Properties</h2>
+<h3 id="rf-permittivity-2.4-ghz">RF Permittivity (@ 2.4 GHz)</h3>
+<p>DOE/EnergyPlus IDF files contain <strong>no RF properties</strong>.
+PhysForm provides ITU-R P.2040-3 values:</p>
+<table>
+<thead>
+<tr>
+<th>Material</th>
+<th>PhysForm εr</th>
+<th>ITU-R P.2040-3 εr</th>
+<th>Match</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Concrete</td>
+<td>5.31</td>
+<td>5.31</td>
+<td>✓ Exact</td>
+</tr>
+<tr>
+<td>Gypsum</td>
+<td>2.94</td>
+<td>2.94</td>
+<td>✓ Exact</td>
+</tr>
+<tr>
+<td>Glass</td>
+<td>6.27</td>
+<td>6.27</td>
+<td>✓ Exact</td>
+</tr>
+<tr>
+<td>Wood</td>
+<td>1.99</td>
+<td>1.99</td>
+<td>✓ Exact</td>
+</tr>
+<tr>
+<td>Metal</td>
+<td>1.00</td>
+<td>1.00</td>
+<td>✓ Exact</td>
+</tr>
+</tbody>
+</table>
+<h3 id="thermal-conductivity-range">Thermal Conductivity Range</h3>
+<table>
+<thead>
+<tr>
+<th>Source</th>
+<th>Min k (W/m·K)</th>
+<th>Max k (W/m·K)</th>
+<th>Distinct Materials</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>PhysForm</td>
+<td>0.022</td>
+<td>160.0</td>
+<td>13</td>
+</tr>
+<tr>
+<td>DOE Reference</td>
+<td>0.049</td>
+<td>45.0</td>
+<td>9</td>
+</tr>
+</tbody>
+</table>
+<h3 id="acoustic-stc-range">Acoustic STC Range</h3>
+<table>
+<thead>
+<tr>
+<th>Source</th>
+<th>STC Range</th>
+<th>Rated Assemblies</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>PhysForm</td>
+<td>33–58</td>
+<td>6</td>
+</tr>
+<tr>
+<td>DOE</td>
+<td>31–45 (inferred)</td>
+<td>0 (no acoustic data)</td>
+</tr>
+</tbody>
+</table>
+<h2 id="a.4-physform-advantages-over-doe">A.4 PhysForm Advantages Over
+DOE</h2>
+<table>
+<colgroup>
+<col style="width: 50%" />
+<col style="width: 50%" />
+</colgroup>
+<thead>
+<tr>
+<th>Advantage</th>
+<th>Physics Benefit</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>RF properties per material (ITU-R P.2040-3)</td>
+<td>WiFi/5G propagation — DOE has zero RF data</td>
+</tr>
+<tr>
+<td>Acoustic STC ratings per assembly</td>
+<td>Sound transmission — DOE has zero acoustic data</td>
+</tr>
+<tr>
+<td>Multiple interior partition types (STC 35–58)</td>
+<td>Realistic acoustic diversity</td>
+</tr>
+<tr>
+<td>Lead/RF shielded partitions (hospital)</td>
+<td>Radiation + EM shielding</td>
+</tr>
+<tr>
+<td>Layer-by-layer glazing (glass/gas/glass)</td>
+<td>Accurate RF transmission through windows</td>
+</tr>
+<tr>
+<td>18 assembly types vs DOE’s ~6</td>
+<td>Richer material palette</td>
+</tr>
+<tr>
+<td>Parameterized generation (any scale)</td>
+<td>Unlimited building variations</td>
+</tr>
+</tbody>
+</table>
+<h2 id="a.5-standards-referenced">A.5 Standards Referenced</h2>
+<table>
+<colgroup>
+<col style="width: 33%" />
+<col style="width: 33%" />
+<col style="width: 33%" />
+</colgroup>
+<thead>
+<tr>
+<th>Standard</th>
+<th>Domain</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>ITU-R P.2040-3</td>
+<td>RF</td>
+<td>Indoor propagation materials (2.4 GHz)</td>
+</tr>
+<tr>
+<td>ASHRAE Fundamentals Ch. 27</td>
+<td>Thermal</td>
+<td>Construction assembly R-values</td>
+</tr>
+<tr>
+<td>ASTM E90</td>
+<td>Acoustic</td>
+<td>Laboratory TL measurement</td>
+</tr>
+<tr>
+<td>ASTM E413</td>
+<td>Acoustic</td>
+<td>STC classification</td>
+</tr>
+</tbody>
+</table>
+<hr />
+<p><em>© 2026 Building Physics Studio LLC. All rights reserved.</em></p>
+<p><strong>Contact:</strong> jake@physform.com |
+https://physform.com</p>
+</body>
+</html>
