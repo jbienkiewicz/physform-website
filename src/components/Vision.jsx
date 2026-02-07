@@ -1,0 +1,136 @@
+import React from 'react';
+
+const Vision = () => {
+  const useCases = [
+    {
+      title: "Warehouse Robotics",
+      description: "AMRs that understand floor friction, RF dead zones, and acoustic boundaries before deployment.",
+      icon: "🏭"
+    },
+    {
+      title: "Smart Buildings",
+      description: "HVAC optimization that predicts thermal behavior across complex multi-zone spaces.",
+      icon: "🏢"
+    },
+    {
+      title: "Indoor Navigation",
+      description: "AR/VR systems that maintain connectivity by routing around RF-blocking materials.",
+      icon: "🗺️"
+    },
+    {
+      title: "Construction Robotics",
+      description: "Autonomous systems that adapt to material properties during building assembly.",
+      icon: "🔨"
+    }
+  ];
+
+  return (
+    <section id="partnership" className="relative py-32 px-6 overflow-hidden">
+      {/* Background gradient */}
+      <div className="absolute inset-0 bg-gradient-to-b from-transparent via-cyan-500/[0.03] to-transparent" />
+      
+      <div className="relative max-w-6xl mx-auto">
+        {/* Section Header */}
+        <div className="text-center mb-20">
+          <p className="text-cyan-400 text-sm font-medium tracking-widest uppercase mb-4">Vision</p>
+          <h2 className="text-4xl md:text-5xl lg:text-6xl font-bold leading-tight max-w-4xl mx-auto">
+            The physics layer for
+            <br />
+            <span className="gradient-text">indoor spatial AI</span>
+          </h2>
+          <p className="text-xl text-white/50 mt-6 max-w-3xl mx-auto">
+            Pre-train once, deploy anywhere. Foundation models that understand buildings as physical systems—ready for the next generation of robotics and simulation.
+          </p>
+        </div>
+
+        {/* Use Cases */}
+        <div className="grid md:grid-cols-2 lg:grid-cols-4 gap-6 mb-20">
+          {useCases.map((useCase) => (
+            <div key={useCase.title} className="glass rounded-2xl p-6 card-hover text-center">
+              <div className="text-4xl mb-4">{useCase.icon}</div>
+              <h3 className="text-lg font-semibold mb-2">{useCase.title}</h3>
+              <p className="text-sm text-white/50">{useCase.description}</p>
+            </div>
+          ))}
+        </div>
+
+        {/* NVIDIA Alignment */}
+        <div className="glass rounded-3xl p-8 md:p-16 relative overflow-hidden mb-20">
+          <div className="absolute inset-0 bg-gradient-to-br from-emerald-500/5 via-transparent to-cyan-500/5" />
+          
+          <div className="relative text-center">
+            <div className="inline-flex items-center gap-3 glass rounded-full px-4 py-2 mb-8">
+              <span className="text-sm text-white/60">Built for</span>
+              <span className="font-semibold text-emerald-400">NVIDIA Omniverse & Isaac Sim</span>
+            </div>
+            
+            <h3 className="text-3xl md:text-4xl font-bold mb-6">
+              The missing physics intelligence layer
+            </h3>
+            
+            <p className="text-lg text-white/60 max-w-3xl mx-auto mb-10">
+              Omniverse simulates physics. PhysForm <em className="text-white/80 not-italic">teaches</em> physics. 
+              Together, they create the complete foundation for spatial AI that truly understands indoor environments.
+            </p>
+            
+            <div className="flex flex-wrap justify-center gap-4">
+              <div className="glass rounded-lg px-6 py-3 text-center">
+                <div className="text-2xl font-bold text-white">USD</div>
+                <div className="text-xs text-white/40">Native Export</div>
+              </div>
+              <div className="glass rounded-lg px-6 py-3 text-center">
+                <div className="text-2xl font-bold text-white">Isaac</div>
+                <div className="text-xs text-white/40">Validated</div>
+              </div>
+              <div className="glass rounded-lg px-6 py-3 text-center">
+                <div className="text-2xl font-bold text-white">RTX</div>
+                <div className="text-xs text-white/40">GPU Training</div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        {/* CTA Section */}
+        <div className="text-center">
+          <div className="glass rounded-3xl p-12 md:p-16 glow relative overflow-hidden">
+            <div className="absolute inset-0 bg-gradient-to-r from-cyan-500/10 via-transparent to-cyan-500/10" />
+            
+            <div className="relative">
+              <h3 className="text-3xl md:text-4xl lg:text-5xl font-bold mb-6">
+                Ready to partner?
+              </h3>
+              
+              <p className="text-lg text-white/60 max-w-2xl mx-auto mb-10">
+                We're actively seeking partnerships with robotics companies, simulation platforms, and enterprise teams building the next generation of spatial AI.
+              </p>
+              
+              <div className="flex flex-col sm:flex-row justify-center gap-4">
+                <a 
+                  href="mailto:jake@physform.com?subject=Partnership%20Inquiry"
+                  className="btn-primary text-lg inline-flex items-center justify-center gap-2"
+                >
+                  <span>Start a Conversation</span>
+                  <svg className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M14 5l7 7m0 0l-7 7m7-7H3" />
+                  </svg>
+                </a>
+                <a 
+                  href="#"
+                  className="btn-secondary text-lg inline-flex items-center justify-center gap-2"
+                >
+                  <span>Download White Paper</span>
+                </a>
+              </div>
+              
+              <p className="text-sm text-white/40 mt-8">
+                NVIDIA Inception Program Applicant · Building Physics Studio LLC
+              </p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  );
+};
+
+export default Vision;
