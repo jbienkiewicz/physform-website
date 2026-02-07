@@ -41,12 +41,15 @@ const Results = () => {
       <div className="max-w-6xl mx-auto">
         {/* Section Header */}
         <div className="text-center mb-20">
-          <p className="text-cyan-400 text-sm font-medium tracking-widest uppercase mb-4">Validated Results</p>
+          <p className="text-cyan-400 text-sm font-medium tracking-widest uppercase mb-4">Proof of Concept</p>
           <h2 className="text-4xl md:text-5xl lg:text-6xl font-bold leading-tight">
-            Physics makes robots
+            Robot navigation proves
             <br />
-            <span className="gradient-text">dramatically better</span>
+            <span className="gradient-text">the physics thesis</span>
           </h2>
+          <p className="text-xl text-white/50 mt-6 max-w-2xl mx-auto">
+            Same robot. Same environment. Only difference: physics observation. This validates the platform approach.
+          </p>
         </div>
 
         {/* Main Stat Hero */}
@@ -55,8 +58,8 @@ const Results = () => {
           
           <div className="relative grid md:grid-cols-3 gap-8 md:gap-12 text-center">
             <div>
-              <div className="text-6xl md:text-7xl lg:text-8xl font-bold gradient-text stat-value">80%</div>
-              <div className="text-lg text-white/60 mt-2">Accuracy with physics</div>
+              <div className="text-6xl md:text-7xl lg:text-8xl font-bold gradient-text stat-value">73%</div>
+              <div className="text-lg text-white/60 mt-2">Physics-informed navigation</div>
             </div>
             
             <div className="flex items-center justify-center">
@@ -64,16 +67,16 @@ const Results = () => {
             </div>
             
             <div>
-              <div className="text-6xl md:text-7xl lg:text-8xl font-bold text-white/20 stat-value">25%</div>
-              <div className="text-lg text-white/60 mt-2">Randomized baseline</div>
+              <div className="text-6xl md:text-7xl lg:text-8xl font-bold text-white/20 stat-value">52%</div>
+              <div className="text-lg text-white/60 mt-2">Geometry-only baseline</div>
             </div>
           </div>
           
           <div className="relative text-center mt-12 pt-8 border-t border-white/10">
             <div className="inline-flex items-center gap-3 text-xl md:text-2xl">
               <span className="text-white/60">That's a</span>
-              <span className="text-3xl md:text-4xl font-bold text-emerald-400">3.2×</span>
-              <span className="text-white/60">improvement from physics-labeled data</span>
+              <span className="text-3xl md:text-4xl font-bold text-emerald-400">40%</span>
+              <span className="text-white/60">improvement in robot navigation success</span>
             </div>
           </div>
         </div>

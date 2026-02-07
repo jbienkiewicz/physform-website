@@ -20,38 +20,38 @@ const Hero = () => {
         {/* Main Headline */}
         <h1 className="fade-in fade-in-delay-1 text-center">
           <span className="block text-5xl sm:text-6xl md:text-7xl lg:text-8xl font-bold tracking-tight mb-4">
-            Physics-Labeled
+            The Physics Layer
           </span>
           <span className="block text-5xl sm:text-6xl md:text-7xl lg:text-8xl font-bold tracking-tight gradient-text">
-            Synthetic Data
+            for Indoor
           </span>
           <span className="block text-5xl sm:text-6xl md:text-7xl lg:text-8xl font-bold tracking-tight mt-2">
-            for Spatial AI
+            Spatial AI
           </span>
         </h1>
 
         {/* Subheadline */}
         <p className="fade-in fade-in-delay-2 text-center text-lg sm:text-xl md:text-2xl text-white/60 max-w-3xl mx-auto mt-8 leading-relaxed">
-          Teaching machines how buildings <em className="text-white/80 not-italic">behave</em>, not just how they look.
+          Pre-train robots to understand buildings as <em className="text-white/80 not-italic">physical systems</em>.
           <br className="hidden sm:block" />
-          Validated physics across RF, thermal, acoustic, and friction domains.
+          Robot navigation today. The complete spatial AI platform tomorrow.
         </p>
 
         {/* Key Stat */}
         <div className="fade-in fade-in-delay-3 flex justify-center mt-12">
           <div className="glass rounded-2xl px-8 py-6 flex items-center gap-8">
             <div className="text-center">
-              <div className="text-4xl md:text-5xl font-bold text-cyan-400 stat-value">80%</div>
+              <div className="text-4xl md:text-5xl font-bold text-cyan-400 stat-value">73%</div>
               <div className="text-sm text-white/50 mt-1">with physics</div>
             </div>
             <div className="w-px h-12 bg-white/10" />
             <div className="text-center">
-              <div className="text-4xl md:text-5xl font-bold text-white/30 stat-value">25%</div>
-              <div className="text-sm text-white/50 mt-1">baseline</div>
+              <div className="text-4xl md:text-5xl font-bold text-white/30 stat-value">52%</div>
+              <div className="text-sm text-white/50 mt-1">geometry only</div>
             </div>
             <div className="w-px h-12 bg-white/10" />
             <div className="text-center">
-              <div className="text-4xl md:text-5xl font-bold gradient-text stat-value">3.2×</div>
+              <div className="text-4xl md:text-5xl font-bold gradient-text stat-value">+40%</div>
               <div className="text-sm text-white/50 mt-1">improvement</div>
             </div>
           </div>
