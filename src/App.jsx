@@ -539,20 +539,6 @@ export default function PhysFormSite() {
         textAlign: 'center',
       }}>
         {/* Hook */}
-        <div style={{
-          display: 'inline-flex',
-          alignItems: 'center',
-          gap: 8,
-          padding: '8px 16px',
-          background: 'rgba(255,77,0,0.1)',
-          border: '1px solid rgba(255,77,0,0.25)',
-          borderRadius: 20,
-          marginBottom: 24,
-        }}>
-          <WifiOff size={14} color="#FF4D00" />
-          <span style={{ color: '#FF4D00', fontSize: 13, fontWeight: 500 }}>Robots fail indoors because they can't see physics</span>
-        </div>
-
         <h1 style={{
           fontSize: 56,
           fontWeight: 700,
