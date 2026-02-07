@@ -514,7 +514,6 @@ export default function PhysFormSite() {
           <span style={{ fontWeight: 700, fontSize: 18, letterSpacing: -0.5 }}>PhysForm</span>
         </div>
         <div style={{ display: 'flex', alignItems: 'center', gap: 24 }}>
-          <NvidiaBadge size="small" />
           <a href="#demo" style={{ color: '#888', textDecoration: 'none', fontSize: 14 }}>Demo</a>
           <a href="#research" style={{ color: '#888', textDecoration: 'none', fontSize: 14 }}>Research</a>
           <button style={{
@@ -595,13 +594,13 @@ export default function PhysFormSite() {
           border: '1px solid rgba(255,255,255,0.08)',
           borderRadius: 16,
         }}>
-          <AnimatedStat value="80" label="Physics-Trained" highlight delay={200} />
+          <AnimatedStat value="73" label="Physics-Trained" highlight delay={200} />
           <div style={{ color: '#333', fontSize: 24 }}>vs</div>
-          <AnimatedStat value="53" label="Geometry-Only" delay={400} />
+          <AnimatedStat value="52" label="Geometry-Only" delay={400} />
           <div style={{ width: 1, height: 50, background: 'rgba(255,255,255,0.1)' }} />
           <div style={{ textAlign: 'left' }}>
-            <div style={{ fontSize: 32, fontWeight: 700, color: '#88FF00', fontFamily: 'monospace' }}>+27%</div>
-            <div style={{ fontSize: 12, color: '#666', marginTop: 4 }}>Physics advantage</div>
+            <div style={{ fontSize: 32, fontWeight: 700, color: '#88FF00', fontFamily: 'monospace' }}>+40%</div>
+            <div style={{ fontSize: 12, color: '#666', marginTop: 4 }}>relative improvement</div>
           </div>
         </div>
       </section>
@@ -611,20 +610,20 @@ export default function PhysFormSite() {
         <div style={{ maxWidth: 1000, margin: '0 auto' }}>
           <div style={{ textAlign: 'center', marginBottom: 48 }}>
             <span style={{ 
-              color: '#FF4D00', 
+              color: '#00D4AA', 
               fontSize: 12, 
               fontWeight: 600, 
               textTransform: 'uppercase', 
               letterSpacing: 2 
-            }}>The Problem</span>
+            }}>The Opportunity</span>
             <h2 style={{ 
               fontSize: 36, 
               fontWeight: 700, 
               marginTop: 12,
               letterSpacing: -1,
             }}>
-              Cameras See Geometry.<br />
-              <span style={{ color: '#888' }}>Robots Need Physics.</span>
+              Physics is a new layer of<br />
+              <span style={{ color: '#00D4AA' }}>building intelligence</span>
             </h2>
           </div>
 
@@ -697,7 +696,7 @@ export default function PhysFormSite() {
               <ul style={{ margin: 0, padding: '0 0 0 20px', color: '#888', fontSize: 13, lineHeight: 1.8 }}>
                 <li>Trained on walls and obstacles only</li>
                 <li>No awareness of signal propagation</li>
-                <li>53% success rate on test buildings</li>
+                <li>52% success rate on test buildings</li>
                 <li style={{ color: '#ff6666' }}>Performance degrades with complexity</li>
               </ul>
             </div>
@@ -714,7 +713,7 @@ export default function PhysFormSite() {
               <ul style={{ margin: 0, padding: '0 0 0 20px', color: '#888', fontSize: 13, lineHeight: 1.8 }}>
                 <li>Trained with RF signal feedback</li>
                 <li>Learns material attenuation (11.9 dB/m concrete)</li>
-                <li>80% success on easy, 73% on hard buildings</li>
+                <li>73% navigation success with physics awareness</li>
                 <li style={{ color: '#00FFE0' }}>Adapts to increasing difficulty</li>
               </ul>
             </div>
@@ -880,7 +879,7 @@ export default function PhysFormSite() {
               <p style={{ color: '#76B900', fontSize: 13, marginBottom: 12 }}>Isaac Sim Integration</p>
               <p style={{ color: '#888', fontSize: 14, lineHeight: 1.6, margin: 0 }}>
                 Physics data exports to USD format for NVIDIA Omniverse. 
-                Training pipeline validated on Isaac Sim. Member of NVIDIA Inception program.
+                Training pipeline validated on Isaac Sim. Built for NVIDIA ecosystem.
               </p>
             </div>
           </div>
@@ -913,7 +912,6 @@ export default function PhysFormSite() {
           <div style={{ display: 'flex', justifyContent: 'center', marginBottom: 32 }}>
             <EmailCapture />
           </div>
-          <NvidiaBadge />
         </div>
       </section>
 
