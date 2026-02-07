@@ -32,9 +32,7 @@ const Hero = () => {
 
         {/* Subheadline */}
         <p className="fade-in fade-in-delay-2 text-center text-lg sm:text-xl md:text-2xl text-white/60 max-w-3xl mx-auto mt-8 leading-relaxed">
-          Pre-train robots to understand buildings as <em className="text-white/80 not-italic">physical systems</em>.
-          <br className="hidden sm:block" />
-          Robot navigation today. The complete spatial AI platform tomorrow.
+          A new layer of building intelligence—for <em className="text-white/80 not-italic">spatial AI</em> that understands more than geometry.
         </p>
 
         {/* Key Stat */}
