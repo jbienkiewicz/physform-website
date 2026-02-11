@@ -515,6 +515,7 @@ export default function PhysFormSite() {
         </div>
         <div style={{ display: 'flex', alignItems: 'center', gap: 24 }}>
           <a href="#demo" style={{ color: '#888', textDecoration: 'none', fontSize: 14 }}>Demo</a>
+          <a href="#developers" style={{ color: '#888', textDecoration: 'none', fontSize: 14 }}>Developers</a>
           <a href="#research" style={{ color: '#888', textDecoration: 'none', fontSize: 14 }}>Research</a>
           <button style={{
             padding: '10px 18px',
@@ -679,7 +680,7 @@ export default function PhysFormSite() {
                 <X size={16} color="#ff4444" />
                 <span style={{ color: '#ff4444', fontWeight: 600, fontSize: 14 }}>Geometry-Only</span>
               </div>
-              <ul style={{ margin: 0, padding: '0 0 0 20px', color: '#888', fontSize: 13, lineHeight: 1.8 }}>
+              <ul style={{ margin: 0, padding: '0 0 0 20px', color: '#aaa', fontSize: 14, lineHeight: 1.9 }}>
                 <li>Trained on walls and obstacles only</li>
                 <li>No awareness of signal propagation</li>
                 <li>52% success rate on test buildings</li>
@@ -696,7 +697,7 @@ export default function PhysFormSite() {
                 <Check size={16} color="#00FFE0" />
                 <span style={{ color: '#00FFE0', fontWeight: 600, fontSize: 14 }}>Physics-Trained</span>
               </div>
-              <ul style={{ margin: 0, padding: '0 0 0 20px', color: '#888', fontSize: 13, lineHeight: 1.8 }}>
+              <ul style={{ margin: 0, padding: '0 0 0 20px', color: '#aaa', fontSize: 14, lineHeight: 1.9 }}>
                 <li>Trained with RF signal feedback</li>
                 <li>Learns material attenuation (11.9 dB/m concrete)</li>
                 <li>73% navigation success with physics awareness</li>
@@ -707,8 +708,115 @@ export default function PhysFormSite() {
         </div>
       </section>
 
-      {/* HOW IT WORKS */}
+      {/* MULTI-DOMAIN VALIDATION */}
       <section style={{ padding: '80px 24px', background: '#050508' }}>
+        <div style={{ maxWidth: 900, margin: '0 auto' }}>
+          <div style={{ textAlign: 'center', marginBottom: 48 }}>
+            <span style={{ 
+              color: '#88FF00', 
+              fontSize: 12, 
+              fontWeight: 600, 
+              textTransform: 'uppercase', 
+              letterSpacing: 2 
+            }}>Validated Results</span>
+            <h2 style={{ 
+              fontSize: 36, 
+              fontWeight: 700, 
+              marginTop: 12,
+              letterSpacing: -1,
+            }}>
+              Proven Across 4 Physics Domains
+            </h2>
+            <p style={{ color: '#999', marginTop: 12, fontSize: 16, maxWidth: 600, margin: '12px auto 0' }}>
+              A/B tested in NVIDIA Isaac Sim. Physics-trained robots outperform geometry-only baselines in every domain.
+            </p>
+          </div>
+
+          <div style={{ 
+            display: 'grid', 
+            gridTemplateColumns: 'repeat(4, 1fr)', 
+            gap: 16,
+          }}>
+            {[
+              { value: '24%', label: 'Faster', desc: 'Surface Friction', color: '#FF4D00', detail: 'Adaptive vs fixed traversal' },
+              { value: '45%', label: 'Fewer Drops', desc: 'RF Connectivity', color: '#00FFE0', detail: 'Signal-aware routing' },
+              { value: '79%', label: 'Fewer Failures', desc: 'Acoustic Zones', color: '#8844FF', detail: 'Sound-aware navigation' },
+              { value: '100%', label: 'vs 0%', desc: 'Thermal Planning', color: '#88FF00', detail: 'Physics wins completely' },
+            ].map(stat => (
+              <div key={stat.desc} style={{
+                background: 'rgba(255,255,255,0.02)',
+                border: '1px solid rgba(255,255,255,0.08)',
+                borderRadius: 16,
+                padding: '32px 24px',
+                textAlign: 'center',
+                transition: 'all 0.3s',
+              }}>
+                <div style={{ 
+                  fontSize: 36, 
+                  fontWeight: 700, 
+                  color: stat.color, 
+                  fontFamily: 'monospace',
+                  marginBottom: 4,
+                }}>{stat.value}</div>
+                <div style={{ 
+                  fontSize: 14, 
+                  color: 'white', 
+                  fontWeight: 600,
+                  marginBottom: 8,
+                }}>{stat.label}</div>
+                <div style={{ 
+                  fontSize: 12, 
+                  color: stat.color, 
+                  fontWeight: 500,
+                  marginBottom: 8,
+                  textTransform: 'uppercase',
+                  letterSpacing: 1,
+                }}>{stat.desc}</div>
+                <div style={{ 
+                  fontSize: 12, 
+                  color: '#888',
+                }}>{stat.detail}</div>
+              </div>
+            ))}
+          </div>
+
+          <div style={{ 
+            display: 'flex',
+            justifyContent: 'center',
+            marginTop: 40,
+          }}>
+            <div style={{
+              padding: '16px 28px',
+              background: 'rgba(136,255,0,0.05)',
+              border: '1px solid rgba(136,255,0,0.2)',
+              borderRadius: 8,
+              display: 'flex',
+              alignItems: 'center',
+              gap: 12,
+            }}>
+              <Check size={18} color="#88FF00" />
+              <span style={{ color: '#aaa', fontSize: 14 }}>
+                All results statistically significant (p &lt; 0.001)
+              </span>
+              <span style={{ color: '#444' }}>|</span>
+              <a href="/PhysForm_Technical_White_Paper.html" style={{ 
+                color: '#88FF00', 
+                textDecoration: 'none',
+                fontWeight: 600,
+                fontSize: 14,
+                display: 'flex',
+                alignItems: 'center',
+                gap: 6,
+              }}>
+                Read the white paper <ExternalLink size={14} />
+              </a>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* HOW IT WORKS */}
+      <section style={{ padding: '80px 24px', background: '#000' /* Dark to contrast with validation section */ }}>
         <div style={{ maxWidth: 900, margin: '0 auto' }}>
           <div style={{ textAlign: 'center', marginBottom: 48 }}>
             <span style={{ 
@@ -726,40 +834,40 @@ export default function PhysFormSite() {
             }}>
               Labeled, Not Simulated
             </h2>
-            <p style={{ color: '#666', marginTop: 12, fontSize: 16, maxWidth: 600, margin: '12px auto 0' }}>
+            <p style={{ color: '#999', marginTop: 12, fontSize: 16, maxWidth: 600, margin: '12px auto 0' }}>
               Physics simulation is slow. We label synthetic buildings with engineering values directly—ASHRAE for thermal, ITU-R for RF—making training data generation 1000x faster.
             </p>
           </div>
 
-          {/* Pipeline steps */}
-          <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 16, flexWrap: 'wrap' }}>
+          {/* Pipeline steps - 4 column grid to align with stats below */}
+          <div style={{ 
+            display: 'grid', 
+            gridTemplateColumns: 'repeat(4, 1fr)', 
+            gap: 16,
+          }}>
             {[
               { num: '01', label: 'Generate', desc: '20+ building archetypes' },
               { num: '02', label: 'Label', desc: '11 physics channels per voxel' },
               { num: '03', label: 'Train', desc: 'Curriculum RL with dense feedback' },
               { num: '04', label: 'Deploy', desc: 'Isaac Sim / real robot' },
-            ].map((step, i) => (
-              <React.Fragment key={step.num}>
-                <div style={{
-                  background: 'rgba(255,255,255,0.02)',
-                  border: '1px solid rgba(255,255,255,0.08)',
-                  borderRadius: 12,
-                  padding: '24px 28px',
-                  textAlign: 'center',
-                  minWidth: 160,
-                }}>
-                  <div style={{ 
-                    color: '#00FFE0', 
-                    fontSize: 11, 
-                    fontFamily: 'monospace', 
-                    marginBottom: 8,
-                    opacity: 0.7,
-                  }}>{step.num}</div>
-                  <div style={{ color: 'white', fontWeight: 600, fontSize: 16, marginBottom: 6 }}>{step.label}</div>
-                  <div style={{ color: '#666', fontSize: 12 }}>{step.desc}</div>
-                </div>
-                {i < 3 && <ArrowRight size={20} color="#333" />}
-              </React.Fragment>
+            ].map((step) => (
+              <div key={step.num} style={{
+                background: 'rgba(255,255,255,0.02)',
+                border: '1px solid rgba(255,255,255,0.08)',
+                borderRadius: 12,
+                padding: '28px 20px',
+                textAlign: 'center',
+              }}>
+                <div style={{ 
+                  color: '#00FFE0', 
+                  fontSize: 13, 
+                  fontFamily: 'monospace', 
+                  marginBottom: 10,
+                  fontWeight: 600,
+                }}>{step.num}</div>
+                <div style={{ color: 'white', fontWeight: 600, fontSize: 17, marginBottom: 8 }}>{step.label}</div>
+                <div style={{ color: '#999', fontSize: 13 }}>{step.desc}</div>
+              </div>
             ))}
           </div>
 
@@ -768,11 +876,11 @@ export default function PhysFormSite() {
             display: 'grid',
             gridTemplateColumns: 'repeat(4, 1fr)',
             gap: 16,
-            marginTop: 48,
-            padding: 24,
-            background: 'rgba(0,0,0,0.3)',
+            marginTop: 32,
+            padding: '28px 24px',
+            background: 'rgba(0,0,0,0.4)',
             borderRadius: 12,
-            border: '1px solid rgba(255,255,255,0.05)',
+            border: '1px solid rgba(255,255,255,0.08)',
           }}>
             {[
               { value: '20+', label: 'Building archetypes' },
@@ -781,8 +889,177 @@ export default function PhysFormSite() {
               { value: '1000x', label: 'Faster than simulation' },
             ].map(stat => (
               <div key={stat.label} style={{ textAlign: 'center' }}>
-                <div style={{ fontSize: 28, fontWeight: 700, color: 'white', fontFamily: 'monospace' }}>{stat.value}</div>
-                <div style={{ fontSize: 11, color: '#666', marginTop: 4 }}>{stat.label}</div>
+                <div style={{ fontSize: 32, fontWeight: 700, color: 'white', fontFamily: 'monospace' }}>{stat.value}</div>
+                <div style={{ fontSize: 13, color: '#999', marginTop: 6 }}>{stat.label}</div>
+              </div>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      {/* DEVELOPERS */}
+      <section id="developers" style={{ padding: '80px 24px', background: '#050508' }}>
+        <div style={{ maxWidth: 900, margin: '0 auto' }}>
+          <div style={{ textAlign: 'center', marginBottom: 48 }}>
+            <span style={{ 
+              color: '#00FFE0', 
+              fontSize: 12, 
+              fontWeight: 600, 
+              textTransform: 'uppercase', 
+              letterSpacing: 2 
+            }}>For Developers</span>
+            <h2 style={{ 
+              fontSize: 36, 
+              fontWeight: 700, 
+              marginTop: 12,
+              letterSpacing: -1,
+            }}>
+              Build With Physics Intelligence
+            </h2>
+            <p style={{ color: '#999', marginTop: 12, fontSize: 16, maxWidth: 600, margin: '12px auto 0' }}>
+              Integrate physics-aware building data into your robotics stack. REST API for predictions, Isaac Sim plugin for simulation.
+            </p>
+          </div>
+
+          <div style={{
+            display: 'grid',
+            gridTemplateColumns: '1fr 1fr',
+            gap: 24,
+          }}>
+            {/* Encoder API Card */}
+            <div style={{
+              background: 'rgba(255,255,255,0.02)',
+              border: '1px solid rgba(255,255,255,0.08)',
+              borderRadius: 16,
+              padding: 28,
+              transition: 'all 0.3s',
+            }}>
+              <div style={{
+                display: 'flex',
+                alignItems: 'center',
+                gap: 12,
+                marginBottom: 20,
+              }}>
+                <div style={{
+                  width: 48,
+                  height: 48,
+                  borderRadius: 10,
+                  background: 'rgba(0,255,224,0.1)',
+                  display: 'flex',
+                  alignItems: 'center',
+                  justifyContent: 'center',
+                }}>
+                  <Zap size={24} color="#00FFE0" />
+                </div>
+                <div>
+                  <h3 style={{ color: 'white', fontSize: 18, fontWeight: 600, margin: 0 }}>Encoder API</h3>
+                  <p style={{ color: '#00FFE0', fontSize: 13, margin: '4px 0 0' }}>REST + Docker</p>
+                </div>
+              </div>
+              <p style={{ color: '#aaa', fontSize: 14, lineHeight: 1.7, marginBottom: 16 }}>
+                Send voxelized geometry, get 11 physics channels back. RF permittivity, thermal conductivity, acoustic absorption, surface friction, and more.
+              </p>
+              <div style={{ 
+                background: 'rgba(0,0,0,0.3)', 
+                borderRadius: 8, 
+                padding: 16,
+                fontFamily: 'monospace',
+                fontSize: 13,
+                color: '#888',
+                marginBottom: 16,
+              }}>
+                <div style={{ color: '#666', marginBottom: 8 }}>POST /predict</div>
+                <div style={{ color: '#00FFE0' }}>→ 11 channels × 64³ voxels</div>
+              </div>
+              <a href="https://github.com/physform/physform-api" target="_blank" rel="noopener noreferrer" style={{
+                display: 'inline-flex',
+                alignItems: 'center',
+                gap: 8,
+                color: '#00FFE0',
+                textDecoration: 'none',
+                fontSize: 14,
+                fontWeight: 600,
+              }}>
+                View on GitHub <ExternalLink size={14} />
+              </a>
+            </div>
+
+            {/* Isaac Sim Plugin Card */}
+            <div style={{
+              background: 'rgba(255,255,255,0.02)',
+              border: '1px solid rgba(255,255,255,0.08)',
+              borderRadius: 16,
+              padding: 28,
+              transition: 'all 0.3s',
+            }}>
+              <div style={{
+                display: 'flex',
+                alignItems: 'center',
+                gap: 12,
+                marginBottom: 20,
+              }}>
+                <div style={{
+                  width: 48,
+                  height: 48,
+                  borderRadius: 10,
+                  background: 'rgba(118,185,0,0.15)',
+                  display: 'flex',
+                  alignItems: 'center',
+                  justifyContent: 'center',
+                }}>
+                  <Building2 size={24} color="#76B900" />
+                </div>
+                <div>
+                  <h3 style={{ color: 'white', fontSize: 18, fontWeight: 600, margin: 0 }}>Isaac Sim Plugin</h3>
+                  <p style={{ color: '#76B900', fontSize: 13, margin: '4px 0 0' }}>Omniverse Extension</p>
+                </div>
+              </div>
+              <p style={{ color: '#aaa', fontSize: 14, lineHeight: 1.7, marginBottom: 16 }}>
+                Generate physics-labeled buildings directly in Isaac Sim. 20 archetypes, RF heatmaps at 2.4/5/28 GHz, thermal zones, USD export with custom attributes.
+              </p>
+              <div style={{ 
+                background: 'rgba(0,0,0,0.3)', 
+                borderRadius: 8, 
+                padding: 16,
+                fontFamily: 'monospace',
+                fontSize: 13,
+                color: '#888',
+                marginBottom: 16,
+              }}>
+                <div style={{ color: '#666', marginBottom: 8 }}>physform:rf_loss_dB = 12.0</div>
+                <div style={{ color: '#76B900' }}>→ Custom USD attributes</div>
+              </div>
+              <a href="https://github.com/physform/physform-isaac-sim" target="_blank" rel="noopener noreferrer" style={{
+                display: 'inline-flex',
+                alignItems: 'center',
+                gap: 8,
+                color: '#76B900',
+                textDecoration: 'none',
+                fontSize: 14,
+                fontWeight: 600,
+              }}>
+                View on GitHub <ExternalLink size={14} />
+              </a>
+            </div>
+          </div>
+
+          {/* Integration badges */}
+          <div style={{
+            display: 'flex',
+            justifyContent: 'center',
+            gap: 16,
+            marginTop: 32,
+          }}>
+            {['Docker', 'FastAPI', 'PyTorch', 'Isaac Sim', 'Omniverse'].map(tech => (
+              <div key={tech} style={{
+                padding: '8px 16px',
+                background: 'rgba(255,255,255,0.03)',
+                border: '1px solid rgba(255,255,255,0.08)',
+                borderRadius: 6,
+                fontSize: 13,
+                color: '#666',
+              }}>
+                {tech}
               </div>
             ))}
           </div>
@@ -836,7 +1113,7 @@ export default function PhysFormSite() {
               </div>
               <h3 style={{ color: 'white', fontSize: 18, fontWeight: 600, marginBottom: 8 }}>Jake Bienkiewicz</h3>
               <p style={{ color: '#00FFE0', fontSize: 13, marginBottom: 12 }}>Founder & CEO</p>
-              <p style={{ color: '#888', fontSize: 14, lineHeight: 1.6, margin: 0 }}>
+              <p style={{ color: '#aaa', fontSize: 15, lineHeight: 1.7, margin: 0 }}>
                 Licensed architect with 15+ years in building science. Former MathWorks. 
                 Combining architectural physics knowledge with spatial AI to solve indoor robotics.
               </p>
@@ -863,7 +1140,7 @@ export default function PhysFormSite() {
               </div>
               <h3 style={{ color: 'white', fontSize: 18, fontWeight: 600, marginBottom: 8 }}>Validated on NVIDIA</h3>
               <p style={{ color: '#76B900', fontSize: 13, marginBottom: 12 }}>Isaac Sim Integration</p>
-              <p style={{ color: '#888', fontSize: 14, lineHeight: 1.6, margin: 0 }}>
+              <p style={{ color: '#aaa', fontSize: 15, lineHeight: 1.7, margin: 0 }}>
                 Physics data exports to USD format for NVIDIA Omniverse. 
                 Training pipeline validated on Isaac Sim. Built for NVIDIA ecosystem.
               </p>
