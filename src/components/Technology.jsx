@@ -5,7 +5,7 @@ const Technology = () => {
     { label: "Building Archetypes", value: "20+", detail: "Office, hospital, warehouse, lab, retail..." },
     { label: "Materials Library", value: "45+", detail: "Concrete, glass, steel, drywall, insulation..." },
     { label: "Physics Channels", value: "11", detail: "Thermal, RF, acoustic, friction properties" },
-    { label: "Resolution", value: "0.5m", detail: "Voxel grid spatial resolution" },
+    { label: "Resolution", value: "0.125m", detail: "Voxel grid spatial resolution" },
     { label: "Codebase", value: "30K+", detail: "Lines of production Python" },
     { label: "Test Coverage", value: "117", detail: "Passing validation tests" },
   ];

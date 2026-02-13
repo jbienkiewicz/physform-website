@@ -25,7 +25,7 @@ const Approach = () => {
     {
       number: "03",
       title: "Voxelize",
-      description: "Convert to 3D voxel grids at 0.5m resolution. Each voxel carries semantic labels plus 11 physics channels.",
+      description: "Convert to 3D voxel grids at 0.125m resolution. Each voxel carries semantic labels plus 11 physics channels.",
       icon: (
         <svg className="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
           <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M4 5a1 1 0 011-1h14a1 1 0 011 1v2a1 1 0 01-1 1H5a1 1 0 01-1-1V5zM4 13a1 1 0 011-1h6a1 1 0 011 1v6a1 1 0 01-1 1H5a1 1 0 01-1-1v-6zM16 13a1 1 0 011-1h2a1 1 0 011 1v6a1 1 0 01-1 1h-2a1 1 0 01-1-1v-6z" />

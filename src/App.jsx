@@ -1,27 +1,34 @@
 import React, { useState, useEffect, useRef } from 'react';
-import { Play, RotateCcw, Check, X, ChevronRight, Mail, Building2, Wifi, WifiOff, Thermometer, Volume2, ArrowRight, Zap, Shield, Target, Users, ExternalLink } from 'lucide-react';
-
-const theme = {
-  colors: {
-    bg: '#050508',
-    cyan: '#00FFE0',
-    orange: '#FF4D00',
-    violet: '#8844FF',
-    lime: '#88FF00'
-  },
-};
+import { Play, RotateCcw, Check, ChevronRight, Mail, ArrowRight, Zap, ExternalLink, Box, Layers, Activity, Building, Radio, Thermometer, Volume2, Footprints, Shield, Clock, Target } from 'lucide-react';
 
 // ============================================================================
-// ANIMATED STATS COUNTER
+// ANIMATED STAT WITH COUNT-UP
 // ============================================================================
-function AnimatedStat({ value, suffix = '%', label, highlight, delay = 0 }) {
+function AnimatedStat({ value, label, color = '#00FFE0', delay = 0, suffix = '%', prefix = '' }) {
   const [count, setCount] = useState(0);
-  const numValue = parseInt(value);
+  const [visible, setVisible] = useState(false);
+  const ref = useRef(null);
   
   useEffect(() => {
+    const observer = new IntersectionObserver(
+      ([entry]) => {
+        if (entry.isIntersecting) {
+          setVisible(true);
+          observer.disconnect();
+        }
+      },
+      { threshold: 0.3 }
+    );
+    if (ref.current) observer.observe(ref.current);
+    return () => observer.disconnect();
+  }, []);
+
+  useEffect(() => {
+    if (!visible) return;
     const timer = setTimeout(() => {
       let start = 0;
-      const duration = 1500;
+      const numValue = parseFloat(value);
+      const duration = 1800;
       const increment = numValue / (duration / 16);
       const counter = setInterval(() => {
         start += increment;
@@ -29,44 +36,85 @@ function AnimatedStat({ value, suffix = '%', label, highlight, delay = 0 }) {
           setCount(numValue);
           clearInterval(counter);
         } else {
-          setCount(Math.floor(start));
+          setCount(Math.floor(start * 10) / 10);
         }
       }, 16);
       return () => clearInterval(counter);
     }, delay);
     return () => clearTimeout(timer);
-  }, [numValue, delay]);
+  }, [visible, value, delay]);
 
   return (
-    <div style={{ textAlign: 'center' }}>
+    <div ref={ref} style={{ textAlign: 'center' }}>
       <div style={{
-        fontSize: 48,
-        fontWeight: 'bold',
-        fontFamily: 'monospace',
-        color: highlight ? '#00FFE0' : 'white',
-        lineHeight: 1
+        fontSize: 'clamp(56px, 12vw, 100px)',
+        fontWeight: 800,
+        fontFamily: 'system-ui',
+        color: color,
+        lineHeight: 0.95,
+        letterSpacing: -3,
+        textShadow: `0 0 60px ${color}30`,
       }}>
-        {count}{suffix}
+        {prefix}{typeof count === 'number' ? Math.floor(count) : count}{suffix}
       </div>
-      <div style={{ fontSize: 12, color: '#666', marginTop: 8, textTransform: 'uppercase', letterSpacing: 1 }}>{label}</div>
+      <div style={{ 
+        fontSize: 13, 
+        color: '#666', 
+        marginTop: 12, 
+        textTransform: 'uppercase', 
+        letterSpacing: 2,
+        fontWeight: 500,
+      }}>{label}</div>
     </div>
   );
 }
 
 // ============================================================================
-// LIVE COMPARISON DEMO - Canvas Based
+// HERO STAT COMPARISON
 // ============================================================================
-function LiveComparisonDemo() {
-  const [isPlaying, setIsPlaying] = useState(false);
-  const [time, setTime] = useState(0);
+function HeroStatComparison() {
+  return (
+    <div style={{
+      display: 'flex',
+      justifyContent: 'center',
+      alignItems: 'center',
+      gap: 40,
+      padding: '40px 24px',
+      background: 'rgba(255,255,255,0.015)',
+      borderRadius: 20,
+      border: '1px solid rgba(255,255,255,0.04)',
+    }}>
+      <div style={{ textAlign: 'center' }}>
+        <AnimatedStat value="73" label="Physics-Trained" color="#00FFE0" delay={0} />
+      </div>
+      <div style={{ 
+        display: 'flex',
+        flexDirection: 'column',
+        alignItems: 'center',
+        gap: 8,
+      }}>
+        <div style={{ fontSize: 24, color: '#333', fontWeight: 300 }}>vs</div>
+        <div style={{ 
+          fontSize: 11, 
+          color: '#555', 
+          textTransform: 'uppercase',
+          letterSpacing: 1,
+        }}>success rate</div>
+      </div>
+      <div style={{ textAlign: 'center' }}>
+        <AnimatedStat value="52" label="Geometry Only" color="#444" delay={150} />
+      </div>
+    </div>
+  );
+}
+
+// ============================================================================
+// PHYSICS VISUALIZATION - RF Propagation Through Building
+// ============================================================================
+function PhysicsVisualization() {
   const canvasRef = useRef(null);
   const animationRef = useRef(null);
-
-  const OBSTACLES = [
-    { x: 120, y: 40, w: 18, h: 140, loss: 11.9 },
-    { x: 220, y: 30, w: 14, h: 160, loss: 45.0 },
-    { x: 320, y: 40, w: 18, h: 140, loss: 11.9 },
-  ];
+  const timeRef = useRef(0);
 
   useEffect(() => {
     const canvas = canvasRef.current;
@@ -75,11 +123,200 @@ function LiveComparisonDemo() {
     const width = canvas.width;
     const height = canvas.height;
 
-    ctx.fillStyle = '#0a0a0f';
+    const animate = () => {
+      timeRef.current += 0.02;
+      const t = timeRef.current;
+
+      ctx.fillStyle = '#06060a';
+      ctx.fillRect(0, 0, width, height);
+
+      // Subtle grid
+      ctx.strokeStyle = '#0f0f18';
+      ctx.lineWidth = 1;
+      for (let x = 0; x < width; x += 30) {
+        ctx.beginPath();
+        ctx.moveTo(x, 0);
+        ctx.lineTo(x, height);
+        ctx.stroke();
+      }
+      for (let y = 0; y < height; y += 30) {
+        ctx.beginPath();
+        ctx.moveTo(0, y);
+        ctx.lineTo(width, y);
+        ctx.stroke();
+      }
+
+      const buildingX = 50;
+      const buildingY = 30;
+      const buildingW = width - 100;
+      const buildingH = height - 60;
+
+      // RF signal source
+      const signalSource = { x: buildingX + 45, y: buildingY + 35 };
+      const maxRadius = 450;
+      
+      // Animated RF rings
+      for (let i = 0; i < 10; i++) {
+        const phase = (t * 1.5 + i * 0.4) % 4;
+        const radius = phase * maxRadius / 4;
+        const alpha = Math.max(0, 0.35 - phase * 0.08);
+        
+        const gradient = ctx.createRadialGradient(
+          signalSource.x, signalSource.y, 0,
+          signalSource.x, signalSource.y, radius
+        );
+        gradient.addColorStop(0, `rgba(0, 255, 224, 0)`);
+        gradient.addColorStop(0.6, `rgba(0, 255, 224, ${alpha * 0.25})`);
+        gradient.addColorStop(1, `rgba(0, 255, 224, 0)`);
+        
+        ctx.beginPath();
+        ctx.arc(signalSource.x, signalSource.y, radius, 0, Math.PI * 2);
+        ctx.fillStyle = gradient;
+        ctx.fill();
+      }
+
+      // Room definitions with signal strength
+      const rooms = [
+        { x: buildingX, y: buildingY, w: buildingW * 0.32, h: buildingH * 0.5, signal: 0.95 },
+        { x: buildingX + buildingW * 0.32, y: buildingY, w: buildingW * 0.38, h: buildingH * 0.5, signal: 0.65 },
+        { x: buildingX + buildingW * 0.7, y: buildingY, w: buildingW * 0.3, h: buildingH, signal: 0.15 },
+        { x: buildingX, y: buildingY + buildingH * 0.5, w: buildingW * 0.7, h: buildingH * 0.5, signal: 0.45 },
+      ];
+
+      // Draw rooms with signal-based coloring
+      rooms.forEach((room) => {
+        const r = Math.floor(255 * (1 - room.signal));
+        const g = Math.floor(200 * room.signal);
+        const b = Math.floor(80 * room.signal);
+        ctx.fillStyle = `rgba(${r}, ${g}, ${b}, 0.12)`;
+        ctx.fillRect(room.x, room.y, room.w, room.h);
+      });
+
+      // Wall definitions with physics labels
+      const walls = [
+        { x1: buildingX + buildingW * 0.32, y1: buildingY, x2: buildingX + buildingW * 0.32, y2: buildingY + buildingH * 0.5, material: 'CONCRETE', loss: '11.9 dB' },
+        { x1: buildingX + buildingW * 0.7, y1: buildingY, x2: buildingX + buildingW * 0.7, y2: buildingY + buildingH, material: 'STEEL', loss: '45.0 dB' },
+        { x1: buildingX, y1: buildingY + buildingH * 0.5, x2: buildingX + buildingW * 0.7, y2: buildingY + buildingH * 0.5, material: 'DRYWALL', loss: '2.8 dB' },
+      ];
+
+      // Draw walls
+      walls.forEach(wall => {
+        ctx.strokeStyle = '#3a3a4a';
+        ctx.lineWidth = 6;
+        ctx.beginPath();
+        ctx.moveTo(wall.x1, wall.y1);
+        ctx.lineTo(wall.x2, wall.y2);
+        ctx.stroke();
+        
+        const midX = (wall.x1 + wall.x2) / 2;
+        const midY = (wall.y1 + wall.y2) / 2;
+        const isVertical = wall.x1 === wall.x2;
+        
+        if (isVertical) {
+          ctx.save();
+          ctx.translate(midX + 18, midY);
+          ctx.rotate(-Math.PI / 2);
+          ctx.fillStyle = 'rgba(0,0,0,0.95)';
+          ctx.fillRect(-35, -11, 70, 22);
+          ctx.fillStyle = '#FF4D00';
+          ctx.font = 'bold 10px monospace';
+          ctx.textAlign = 'center';
+          ctx.fillText(wall.loss, 0, 4);
+          ctx.restore();
+        }
+      });
+
+      // Building outline
+      ctx.strokeStyle = '#2a2a36';
+      ctx.lineWidth = 2;
+      ctx.strokeRect(buildingX, buildingY, buildingW, buildingH);
+
+      // Signal source icon
+      ctx.beginPath();
+      ctx.arc(signalSource.x, signalSource.y, 10, 0, Math.PI * 2);
+      ctx.fillStyle = '#00FFE0';
+      ctx.fill();
+      ctx.fillStyle = '#000';
+      ctx.font = '12px system-ui';
+      ctx.textAlign = 'center';
+      ctx.fillText('📡', signalSource.x, signalSource.y + 4);
+
+      // Legend
+      ctx.fillStyle = 'rgba(0,0,0,0.9)';
+      ctx.fillRect(width - 140, height - 75, 130, 65);
+      ctx.strokeStyle = '#222';
+      ctx.strokeRect(width - 140, height - 75, 130, 65);
+      
+      ctx.font = '10px system-ui';
+      ctx.textAlign = 'left';
+      ctx.fillStyle = '#00FF88';
+      ctx.fillText('● Strong signal', width - 130, height - 55);
+      ctx.fillStyle = '#FFAA00';
+      ctx.fillText('● Attenuated', width - 130, height - 40);
+      ctx.fillStyle = '#FF4444';
+      ctx.fillText('● Dead zone', width - 130, height - 25);
+
+      animationRef.current = requestAnimationFrame(animate);
+    };
+
+    animate();
+    return () => {
+      if (animationRef.current) cancelAnimationFrame(animationRef.current);
+    };
+  }, []);
+
+  return (
+    <div style={{
+      position: 'relative',
+      borderRadius: 16,
+      overflow: 'hidden',
+      border: '1px solid rgba(255,255,255,0.08)',
+      background: '#06060a',
+    }}>
+      <canvas 
+        ref={canvasRef} 
+        width={600} 
+        height={320} 
+        style={{ width: '100%', display: 'block' }} 
+      />
+      <div style={{
+        position: 'absolute',
+        top: 14,
+        left: 14,
+        padding: '6px 12px',
+        background: 'rgba(0,0,0,0.85)',
+        borderRadius: 6,
+        border: '1px solid rgba(0,255,224,0.25)',
+      }}>
+        <div style={{ color: '#00FFE0', fontSize: 10, fontWeight: 600, letterSpacing: 1.5 }}>
+          LIVE: RF PROPAGATION MODEL
+        </div>
+      </div>
+    </div>
+  );
+}
+
+// ============================================================================
+// A/B COMPARISON DEMO
+// ============================================================================
+function ComparisonDemo() {
+  const [isPlaying, setIsPlaying] = useState(false);
+  const [time, setTime] = useState(0);
+  const canvasRef = useRef(null);
+  const animationRef = useRef(null);
+
+  useEffect(() => {
+    const canvas = canvasRef.current;
+    if (!canvas) return;
+    const ctx = canvas.getContext('2d');
+    const width = canvas.width;
+    const height = canvas.height;
+
+    ctx.fillStyle = '#06060a';
     ctx.fillRect(0, 0, width, height);
 
     // Grid
-    ctx.strokeStyle = '#1a1a24';
+    ctx.strokeStyle = '#0c0c14';
     ctx.lineWidth = 1;
     for (let x = 0; x < width; x += 20) {
       ctx.beginPath();
@@ -94,184 +331,172 @@ function LiveComparisonDemo() {
       ctx.stroke();
     }
 
-    // Building outline
-    ctx.strokeStyle = '#333';
-    ctx.lineWidth = 2;
-    ctx.strokeRect(20, 15, width - 40, height - 30);
+    const halfWidth = width / 2 - 8;
+    
+    // Divider
+    ctx.fillStyle = '#111118';
+    ctx.fillRect(halfWidth, 0, 16, height);
+    ctx.fillStyle = '#333';
+    ctx.font = 'bold 9px system-ui';
+    ctx.textAlign = 'center';
+    ctx.save();
+    ctx.translate(halfWidth + 8, height/2);
+    ctx.rotate(-Math.PI/2);
+    ctx.fillText('VS', 0, 3);
+    ctx.restore();
 
-    // RF dead zones (red glow behind obstacles)
-    OBSTACLES.forEach(obs => {
-      const gradient = ctx.createRadialGradient(
-        obs.x + obs.w / 2, obs.y + obs.h / 2, 0,
-        obs.x + obs.w / 2, obs.y + obs.h / 2, 50
-      );
-      gradient.addColorStop(0, 'rgba(255, 50, 50, 0.25)');
-      gradient.addColorStop(1, 'rgba(255, 50, 50, 0)');
-      ctx.fillStyle = gradient;
-      ctx.fillRect(obs.x - 30, obs.y - 15, obs.w + 60, obs.h + 30);
+    // Obstacles (walls with RF blocking)
+    const drawObstacles = (offsetX) => {
+      const obstacles = [
+        { x: 90 + offsetX, y: 30, w: 10, h: 70 },
+        { x: 160 + offsetX, y: 50, w: 10, h: 80 },
+      ];
+      
+      obstacles.forEach(obs => {
+        // Dead zone glow
+        const gradient = ctx.createRadialGradient(
+          obs.x + obs.w/2, obs.y + obs.h/2, 0,
+          obs.x + obs.w/2, obs.y + obs.h/2, 35
+        );
+        gradient.addColorStop(0, 'rgba(255, 60, 60, 0.18)');
+        gradient.addColorStop(1, 'rgba(255, 60, 60, 0)');
+        ctx.fillStyle = gradient;
+        ctx.fillRect(obs.x - 25, obs.y - 15, obs.w + 50, obs.h + 30);
+        
+        // Wall
+        ctx.fillStyle = '#333340';
+        ctx.fillRect(obs.x, obs.y, obs.w, obs.h);
+      });
+      
+      return obstacles;
+    };
 
-      // Obstacle
-      ctx.fillStyle = '#3a3a4a';
-      ctx.fillRect(obs.x, obs.y, obs.w, obs.h);
-    });
+    drawObstacles(0);
+    drawObstacles(halfWidth + 16);
 
     // Target
-    const targetX = 400;
-    const targetY = 100;
-    ctx.beginPath();
-    ctx.arc(targetX, targetY, 14, 0, Math.PI * 2);
-    ctx.fillStyle = '#FF4D00';
-    ctx.fill();
-    ctx.fillStyle = 'white';
-    ctx.font = 'bold 8px system-ui';
-    ctx.textAlign = 'center';
-    ctx.fillText('GOAL', targetX, targetY + 3);
+    const targetX = 210;
+    const targetY = 80;
+    
+    [0, halfWidth + 16].forEach(offsetX => {
+      ctx.beginPath();
+      ctx.arc(targetX + offsetX, targetY, 10, 0, Math.PI * 2);
+      ctx.fillStyle = '#88FF00';
+      ctx.fill();
+      ctx.fillStyle = '#000';
+      ctx.font = 'bold 12px system-ui';
+      ctx.textAlign = 'center';
+      ctx.fillText('★', targetX + offsetX, targetY + 4);
+    });
 
-    // GEOMETRY-ONLY ROBOT (top)
-    const geoStartX = 40;
-    const geoStartY = 55;
-    const geoX = Math.min(geoStartX + time * 45, 110);
-    const geoY = geoStartY + Math.sin(time * 3) * (time > 1.5 ? 15 : 4);
-    const geoStuck = time > 1.5;
+    // ROBOTS
+    const geoStartX = 25;
+    const geoStartY = 80;
+    const physStartX = 25 + halfWidth + 16;
+    const physStartY = 130;
 
-    // Path
-    ctx.strokeStyle = 'rgba(255, 100, 100, 0.3)';
+    // Geometry-only robot (goes straight, hits dead zone)
+    const geoProgress = Math.min(time / 2, 1);
+    const geoX = geoStartX + geoProgress * 70;
+    const geoY = geoStartY;
+    const geoFailed = time > 1.5;
+
+    ctx.setLineDash([3, 3]);
+    ctx.strokeStyle = 'rgba(255, 80, 80, 0.35)';
     ctx.lineWidth = 2;
-    ctx.setLineDash([4, 4]);
     ctx.beginPath();
     ctx.moveTo(geoStartX, geoStartY);
-    for (let t = 0; t <= Math.min(time, 3); t += 0.1) {
-      ctx.lineTo(
-        Math.min(geoStartX + t * 45, 110),
-        geoStartY + Math.sin(t * 3) * (t > 1.5 ? 15 : 4)
-      );
-    }
+    ctx.lineTo(geoX, geoY);
     ctx.stroke();
     ctx.setLineDash([]);
 
-    // Robot
     ctx.beginPath();
     ctx.arc(geoX, geoY, 8, 0, Math.PI * 2);
-    ctx.fillStyle = geoStuck ? '#ff4444' : '#ff8888';
+    ctx.fillStyle = geoFailed ? '#ff2222' : '#ff5555';
     ctx.fill();
-    ctx.strokeStyle = geoStuck ? '#ff0000' : '#ff6666';
-    ctx.lineWidth = 2;
-    ctx.stroke();
 
-    // Status
-    if (geoStuck && time < 4.5) {
+    if (geoFailed) {
+      ctx.fillStyle = '#fff';
+      ctx.font = 'bold 14px system-ui';
+      ctx.textAlign = 'center';
+      ctx.fillText('✕', geoX, geoY + 5);
+      
       ctx.fillStyle = 'rgba(0,0,0,0.95)';
-      ctx.fillRect(geoX - 45, geoY - 38, 90, 30);
-      ctx.strokeStyle = '#ff4444';
+      ctx.fillRect(geoX - 42, geoY - 35, 84, 22);
+      ctx.strokeStyle = '#ff2222';
       ctx.lineWidth = 1;
-      ctx.strokeRect(geoX - 45, geoY - 38, 90, 30);
+      ctx.strokeRect(geoX - 42, geoY - 35, 84, 22);
       ctx.fillStyle = '#ff4444';
       ctx.font = 'bold 9px monospace';
-      ctx.textAlign = 'center';
-      ctx.fillText('CONNECTION LOST', geoX, geoY - 23);
-      ctx.fillStyle = '#888';
-      ctx.font = '8px system-ui';
-      ctx.fillText('No signal awareness', geoX, geoY - 12);
+      ctx.fillText('SIGNAL LOST', geoX, geoY - 20);
     }
 
-    // PHYSICS-TRAINED ROBOT (bottom)
-    const physStartX = 40;
-    const physStartY = 155;
-    const progress = Math.min(time / 4, 1);
-    const eased = 1 - Math.pow(1 - progress, 3);
-    
-    // Smart path that avoids dead zones
-    const physX = physStartX + (targetX - physStartX) * eased;
-    const physY = physStartY + Math.sin(progress * Math.PI * 3) * 12 * (1 - progress * 0.5) - progress * 55;
+    // Physics-trained robot (navigates around dead zones)
+    const physProgress = Math.min(time / 4, 1);
+    const eased = 1 - Math.pow(1 - physProgress, 3);
+    const physX = physStartX + (targetX + halfWidth + 16 - physStartX) * eased;
+    const avoidanceY = Math.sin(physProgress * Math.PI) * 25;
+    const physY = physStartY + avoidanceY - physProgress * 50;
 
-    // Planned path preview
-    if (progress < 1 && time > 0.5) {
-      ctx.setLineDash([3, 3]);
-      ctx.strokeStyle = 'rgba(0, 255, 224, 0.15)';
-      ctx.lineWidth = 1;
-      ctx.beginPath();
-      ctx.moveTo(physX, physY);
-      ctx.bezierCurveTo(280, 160, 360, 110, targetX, targetY);
-      ctx.stroke();
-      ctx.setLineDash([]);
-    }
-
-    // Actual path
-    ctx.strokeStyle = 'rgba(0, 255, 224, 0.5)';
+    ctx.strokeStyle = 'rgba(0, 255, 224, 0.45)';
     ctx.lineWidth = 2;
     ctx.beginPath();
     ctx.moveTo(physStartX, physStartY);
-    for (let t = 0; t <= progress; t += 0.02) {
+    for (let t = 0; t <= physProgress; t += 0.015) {
       const e = 1 - Math.pow(1 - t, 3);
-      ctx.lineTo(
-        physStartX + (targetX - physStartX) * e,
-        physStartY + Math.sin(t * Math.PI * 3) * 12 * (1 - t * 0.5) - t * 55
-      );
+      const px = physStartX + (targetX + halfWidth + 16 - physStartX) * e;
+      const ay = Math.sin(t * Math.PI) * 25;
+      const py = physStartY + ay - t * 50;
+      ctx.lineTo(px, py);
     }
     ctx.stroke();
 
-    // Robot
     ctx.beginPath();
     ctx.arc(physX, physY, 8, 0, Math.PI * 2);
     ctx.fillStyle = '#00FFE0';
     ctx.fill();
-    ctx.strokeStyle = '#00FFE0';
-    ctx.lineWidth = 2;
-    ctx.stroke();
 
-    // Signal indicator
-    if (progress > 0.1 && progress < 0.8) {
-      const signalStrength = Math.sin(time * 2) * 0.2 + 0.8;
-      ctx.fillStyle = 'rgba(0,0,0,0.95)';
-      ctx.fillRect(physX + 12, physY - 20, 70, 24);
-      ctx.strokeStyle = '#00FFE0';
-      ctx.lineWidth = 1;
-      ctx.strokeRect(physX + 12, physY - 20, 70, 24);
+    if (physProgress > 0.15 && physProgress < 1) {
+      ctx.fillStyle = 'rgba(0,0,0,0.9)';
+      ctx.fillRect(physX + 12, physY - 10, 52, 16);
       ctx.fillStyle = '#00FFE0';
-      ctx.font = '8px monospace';
+      ctx.font = 'bold 8px monospace';
       ctx.textAlign = 'left';
-      ctx.fillText('SIGNAL: ' + Math.round(signalStrength * 100) + '%', physX + 18, physY - 5);
+      ctx.fillText('📶 ' + Math.round((0.65 + Math.random() * 0.25) * 100) + '%', physX + 17, physY + 2);
+    }
+
+    if (physProgress >= 1) {
+      ctx.fillStyle = 'rgba(0,0,0,0.95)';
+      ctx.fillRect(physX - 38, physY + 15, 76, 20);
+      ctx.strokeStyle = '#88FF00';
+      ctx.lineWidth = 1;
+      ctx.strokeRect(physX - 38, physY + 15, 76, 20);
+      ctx.fillStyle = '#88FF00';
+      ctx.font = 'bold 9px monospace';
+      ctx.textAlign = 'center';
+      ctx.fillText('✓ COMPLETE', physX, physY + 29);
     }
 
     // Labels
-    ctx.fillStyle = '#ff6666';
-    ctx.font = 'bold 10px system-ui';
+    ctx.fillStyle = '#ff4444';
+    ctx.font = 'bold 11px system-ui';
     ctx.textAlign = 'left';
-    ctx.fillText('GEOMETRY-ONLY', 25, 28);
-    ctx.fillStyle = '#666';
-    ctx.font = '9px system-ui';
-    ctx.fillText('Sees walls, blind to RF', 130, 28);
-
+    ctx.fillText('GEOMETRY ONLY', 12, 18);
+    
     ctx.fillStyle = '#00FFE0';
-    ctx.font = 'bold 10px system-ui';
-    ctx.fillText('PHYSICS-TRAINED', 25, height - 12);
-    ctx.fillStyle = '#666';
-    ctx.font = '9px system-ui';
-    ctx.fillText('Predicts signal, plans ahead', 140, height - 12);
+    ctx.fillText('PHYSICS-TRAINED', halfWidth + 28, 18);
 
-    // Success message
-    if (progress >= 1) {
-      ctx.fillStyle = 'rgba(0,0,0,0.9)';
-      ctx.fillRect(targetX - 50, targetY + 20, 100, 28);
-      ctx.strokeStyle = '#88FF00';
-      ctx.lineWidth = 1;
-      ctx.strokeRect(targetX - 50, targetY + 20, 100, 28);
-      ctx.fillStyle = '#88FF00';
-      ctx.font = 'bold 10px monospace';
-      ctx.textAlign = 'center';
-      ctx.fillText('MISSION COMPLETE', targetX, targetY + 38);
-    }
   }, [time]);
 
   useEffect(() => {
     if (!isPlaying) return;
     const animate = () => {
       setTime(t => {
-        if (t >= 4.5) {
+        if (t >= 5) {
           setIsPlaying(false);
-          return 4.5;
+          return 5;
         }
-        return t + 0.03;
+        return t + 0.035;
       });
       animationRef.current = requestAnimationFrame(animate);
     };
@@ -287,55 +512,50 @@ function LiveComparisonDemo() {
   return (
     <div>
       <div style={{ 
-        background: 'linear-gradient(180deg, #0a0a0f 0%, #050508 100%)', 
-        borderRadius: 12, 
-        border: '1px solid rgba(255,255,255,0.1)', 
+        borderRadius: 14, 
+        border: '1px solid rgba(255,255,255,0.08)', 
         overflow: 'hidden',
-        boxShadow: '0 25px 50px -12px rgba(0,0,0,0.5)'
+        background: '#06060a',
       }}>
-        <canvas ref={canvasRef} width={440} height={200} style={{ width: '100%', display: 'block' }} />
+        <canvas ref={canvasRef} width={500} height={160} style={{ width: '100%', display: 'block' }} />
       </div>
-      <div style={{ display: 'flex', justifyContent: 'center', gap: 12, marginTop: 20 }}>
+      <div style={{ display: 'flex', justifyContent: 'center', gap: 10, marginTop: 16 }}>
         <button
-          type="button"
           onClick={() => setIsPlaying(true)}
-          disabled={isPlaying || time >= 4.5}
+          disabled={isPlaying || time >= 5}
           style={{
             display: 'flex',
             alignItems: 'center',
             gap: 8,
             padding: '12px 24px',
-            background: isPlaying || time >= 4.5 ? 'rgba(0,255,224,0.2)' : '#00FFE0',
-            color: isPlaying || time >= 4.5 ? '#00FFE0' : 'black',
+            background: isPlaying || time >= 5 ? 'rgba(0,255,224,0.12)' : '#00FFE0',
+            color: isPlaying || time >= 5 ? '#00FFE0' : 'black',
             border: 'none',
-            borderRadius: 6,
-            fontWeight: 'bold',
+            borderRadius: 8,
+            fontWeight: 700,
             fontSize: 13,
-            cursor: isPlaying || time >= 4.5 ? 'not-allowed' : 'pointer',
-            transition: 'all 0.2s',
+            cursor: isPlaying || time >= 5 ? 'not-allowed' : 'pointer',
           }}
         >
-          <Play size={16} /> Watch the Difference
+          <Play size={16} /> Run Demo
         </button>
         <button
-          type="button"
           onClick={reset}
           style={{
             display: 'flex',
             alignItems: 'center',
-            gap: 8,
-            padding: '12px 24px',
+            gap: 6,
+            padding: '12px 20px',
             background: 'transparent',
-            color: '#888',
-            border: '1px solid rgba(255,255,255,0.15)',
-            borderRadius: 6,
-            fontWeight: 'bold',
+            color: '#555',
+            border: '1px solid rgba(255,255,255,0.12)',
+            borderRadius: 8,
+            fontWeight: 600,
             fontSize: 13,
             cursor: 'pointer',
-            transition: 'all 0.2s',
           }}
         >
-          <RotateCcw size={16} /> Reset
+          <RotateCcw size={14} /> Reset
         </button>
       </div>
     </div>
@@ -343,7 +563,7 @@ function LiveComparisonDemo() {
 }
 
 // ============================================================================
-// EMAIL CAPTURE FORM
+// EMAIL CAPTURE
 // ============================================================================
 function EmailCapture({ variant = 'default' }) {
   const [email, setEmail] = useState('');
@@ -351,10 +571,7 @@ function EmailCapture({ variant = 'default' }) {
 
   const handleSubmit = (e) => {
     e.preventDefault();
-    if (email) {
-      setSubmitted(true);
-      // TODO: Actually submit to backend
-    }
+    if (email) setSubmitted(true);
   };
 
   if (submitted) {
@@ -364,12 +581,12 @@ function EmailCapture({ variant = 'default' }) {
         alignItems: 'center',
         gap: 10,
         padding: '14px 20px',
-        background: 'rgba(136,255,0,0.1)',
-        border: '1px solid rgba(136,255,0,0.3)',
+        background: 'rgba(136,255,0,0.08)',
+        border: '1px solid rgba(136,255,0,0.25)',
         borderRadius: 8,
       }}>
-        <Check size={20} color="#88FF00" />
-        <span style={{ color: '#88FF00', fontWeight: 500 }}>You're on the list. We'll be in touch.</span>
+        <Check size={18} color="#88FF00" />
+        <span style={{ color: '#88FF00', fontWeight: 600, fontSize: 14 }}>You're in. We'll reach out soon.</span>
       </div>
     );
   }
@@ -378,10 +595,10 @@ function EmailCapture({ variant = 'default' }) {
     <form onSubmit={handleSubmit} style={{
       display: 'flex',
       gap: 10,
-      maxWidth: variant === 'hero' ? 450 : 400,
+      maxWidth: variant === 'hero' ? 480 : 400,
     }}>
       <div style={{ flex: 1, position: 'relative' }}>
-        <Mail size={18} color="#555" style={{ position: 'absolute', left: 14, top: '50%', transform: 'translateY(-50%)' }} />
+        <Mail size={16} color="#444" style={{ position: 'absolute', left: 14, top: '50%', transform: 'translateY(-50%)' }} />
         <input
           type="email"
           placeholder="you@company.com"
@@ -390,9 +607,9 @@ function EmailCapture({ variant = 'default' }) {
           required
           style={{
             width: '100%',
-            padding: '14px 14px 14px 44px',
-            background: 'rgba(255,255,255,0.05)',
-            border: '1px solid rgba(255,255,255,0.15)',
+            padding: '14px 14px 14px 42px',
+            background: 'rgba(255,255,255,0.025)',
+            border: '1px solid rgba(255,255,255,0.08)',
             borderRadius: 8,
             color: 'white',
             fontSize: 14,
@@ -406,80 +623,17 @@ function EmailCapture({ variant = 'default' }) {
         color: 'black',
         border: 'none',
         borderRadius: 8,
-        fontWeight: 'bold',
+        fontWeight: 700,
         fontSize: 14,
         cursor: 'pointer',
         whiteSpace: 'nowrap',
         display: 'flex',
         alignItems: 'center',
-        gap: 8,
+        gap: 6,
       }}>
-        Get Early Access <ChevronRight size={18} />
+        Get Access <ChevronRight size={16} />
       </button>
     </form>
-  );
-}
-
-// ============================================================================
-// PROBLEM CARD
-// ============================================================================
-function ProblemCard({ icon: Icon, title, description, color }) {
-  return (
-    <div style={{
-      background: 'rgba(255,255,255,0.02)',
-      borderRadius: 12,
-      padding: 24,
-      border: '1px solid rgba(255,255,255,0.08)',
-      transition: 'all 0.3s',
-    }}>
-      <div style={{
-        width: 48,
-        height: 48,
-        borderRadius: 10,
-        background: color + '15',
-        display: 'flex',
-        alignItems: 'center',
-        justifyContent: 'center',
-        marginBottom: 16,
-      }}>
-        <Icon size={24} color={color} />
-      </div>
-      <h3 style={{ color: 'white', fontSize: 16, fontWeight: 600, marginBottom: 8 }}>{title}</h3>
-      <p style={{ color: '#888', fontSize: 14, lineHeight: 1.6, margin: 0 }}>{description}</p>
-    </div>
-  );
-}
-
-// ============================================================================
-// NVIDIA BADGE
-// ============================================================================
-function NvidiaBadge({ size = 'default' }) {
-  const isSmall = size === 'small';
-  return (
-    <div style={{
-      display: 'inline-flex',
-      alignItems: 'center',
-      gap: isSmall ? 6 : 10,
-      padding: isSmall ? '6px 12px' : '8px 16px',
-      background: 'rgba(118,185,0,0.1)',
-      border: '1px solid rgba(118,185,0,0.25)',
-      borderRadius: 6,
-    }}>
-      <div style={{ 
-        width: isSmall ? 14 : 18, 
-        height: isSmall ? 14 : 18, 
-        background: '#76B900', 
-        borderRadius: 3,
-        display: 'flex',
-        alignItems: 'center',
-        justifyContent: 'center',
-      }}>
-        <span style={{ color: 'white', fontSize: isSmall ? 8 : 10, fontWeight: 'bold' }}>N</span>
-      </div>
-      <span style={{ color: '#76B900', fontFamily: 'system-ui', fontSize: isSmall ? 11 : 13, fontWeight: 500 }}>
-        NVIDIA Inception
-      </span>
-    </div>
   );
 }
 
@@ -495,684 +649,486 @@ export default function PhysFormSite() {
         display: 'flex',
         justifyContent: 'space-between',
         alignItems: 'center',
-        padding: '16px 24px',
+        padding: '18px 28px',
         maxWidth: 1200,
         margin: '0 auto',
       }}>
-        <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
+        <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
           <div style={{
-            width: 32,
-            height: 32,
-            borderRadius: 8,
+            width: 30,
+            height: 30,
+            borderRadius: 7,
             background: 'linear-gradient(135deg, #00FFE0, #FF4D00)',
             display: 'flex',
             alignItems: 'center',
             justifyContent: 'center',
           }}>
-            <Zap size={18} color="white" />
+            <Zap size={16} color="white" />
           </div>
-          <span style={{ fontWeight: 700, fontSize: 18, letterSpacing: -0.5 }}>PhysForm</span>
+          <span style={{ fontWeight: 700, fontSize: 17 }}>PhysForm</span>
         </div>
-        <div style={{ display: 'flex', alignItems: 'center', gap: 24 }}>
-          <a href="#demo" style={{ color: '#888', textDecoration: 'none', fontSize: 14 }}>Demo</a>
-          <a href="#developers" style={{ color: '#888', textDecoration: 'none', fontSize: 14 }}>Developers</a>
-          <a href="#research" style={{ color: '#888', textDecoration: 'none', fontSize: 14 }}>Research</a>
-          <button style={{
-            padding: '10px 18px',
+        <div style={{ display: 'flex', alignItems: 'center', gap: 28 }}>
+          <a href="#proof" style={{ color: '#777', textDecoration: 'none', fontSize: 13, fontWeight: 500 }}>Results</a>
+          <a href="#how" style={{ color: '#777', textDecoration: 'none', fontSize: 13, fontWeight: 500 }}>How It Works</a>
+          <a href="/PhysForm_Technical_White_Paper.html" style={{ color: '#777', textDecoration: 'none', fontSize: 13, fontWeight: 500 }}>Research</a>
+          <a href="mailto:jake@physform.com" style={{
+            padding: '9px 18px',
             background: 'white',
             color: 'black',
             border: 'none',
             borderRadius: 6,
             fontWeight: 600,
-            fontSize: 13,
-            cursor: 'pointer',
+            fontSize: 12,
+            textDecoration: 'none',
           }}>
-            Get Access
-          </button>
+            Contact
+          </a>
         </div>
       </nav>
 
-      {/* HERO - Problem-focused hook */}
+      {/* HERO */}
       <section style={{ 
-        padding: '80px 24px 60px', 
-        maxWidth: 1000, 
+        padding: '50px 28px 70px', 
+        maxWidth: 1100, 
         margin: '0 auto',
-        textAlign: 'center',
       }}>
-        {/* Hook */}
-        <h1 style={{
-          fontSize: 56,
-          fontWeight: 700,
-          lineHeight: 1.1,
-          marginBottom: 20,
-          letterSpacing: -2,
-        }}>
-          The Spatial AI That<br />
-          <span style={{
-            background: 'linear-gradient(90deg, #00FFE0 0%, #FF4D00 100%)',
-            WebkitBackgroundClip: 'text',
-            WebkitTextFillColor: 'transparent',
-          }}>Understands Buildings</span>
-        </h1>
+        {/* One-liner */}
+        <div style={{ textAlign: 'center', marginBottom: 40 }}>
+          <div style={{ 
+            display: 'inline-flex',
+            alignItems: 'center',
+            gap: 8,
+            padding: '6px 14px',
+            background: 'rgba(255,77,0,0.1)',
+            border: '1px solid rgba(255,77,0,0.2)',
+            borderRadius: 20,
+            marginBottom: 24,
+          }}>
+            <span style={{ width: 6, height: 6, background: '#FF4D00', borderRadius: '50%' }} />
+            <span style={{ color: '#FF4D00', fontSize: 12, fontWeight: 600, letterSpacing: 1 }}>
+              NVIDIA ISAAC SIM COMPATIBLE
+            </span>
+          </div>
+          
+          <h1 style={{
+            fontSize: 'clamp(28px, 4.5vw, 48px)',
+            fontWeight: 700,
+            lineHeight: 1.15,
+            marginBottom: 18,
+            letterSpacing: -1,
+            maxWidth: 720,
+            margin: '0 auto 18px',
+          }}>
+            Train robots that understand<br />
+            <span style={{ 
+              background: 'linear-gradient(90deg, #00FFE0, #88FF00)',
+              WebkitBackgroundClip: 'text',
+              WebkitTextFillColor: 'transparent',
+            }}>indoor physics.</span>
+          </h1>
+          
+          <p style={{
+            fontSize: 17,
+            color: '#888',
+            maxWidth: 580,
+            margin: '0 auto 36px',
+            lineHeight: 1.6,
+          }}>
+            We encode RF propagation, thermal properties, and acoustic behavior from engineering standards into synthetic training environments. Pre-train once, deploy anywhere.
+          </p>
+        </div>
 
+        {/* THE PROOF */}
+        <HeroStatComparison />
+        
         <p style={{
-          fontSize: 18,
-          color: '#888',
-          maxWidth: 600,
-          margin: '0 auto 32px',
-          lineHeight: 1.6,
+          textAlign: 'center',
+          color: '#555',
+          fontSize: 13,
+          marginTop: 16,
+          marginBottom: 36,
         }}>
-          Robots see walls but miss WiFi dead zones, thermal barriers, and acoustic shadows. 
-          PhysForm trains spatial AI on physics—so robots work <em style={{ color: 'white', fontStyle: 'normal' }}>before</em> they enter the building.
+          A/B tested across 12 building types in Isaac Sim. All results p &lt; 0.001.
         </p>
 
-        {/* Email capture */}
-        <div style={{ display: 'flex', justifyContent: 'center', marginBottom: 48 }}>
+        {/* CTA */}
+        <div style={{ display: 'flex', justifyContent: 'center', marginBottom: 36 }}>
           <EmailCapture variant="hero" />
         </div>
 
-        {/* Key proof stat */}
-        <div style={{
-          display: 'inline-flex',
-          alignItems: 'center',
-          gap: 40,
-          padding: '32px 48px',
-          background: 'rgba(255,255,255,0.02)',
-          border: '1px solid rgba(255,255,255,0.08)',
-          borderRadius: 16,
+        {/* Platform logos */}
+        <div style={{ 
+          display: 'flex', 
+          justifyContent: 'center', 
+          gap: 20, 
+          flexWrap: 'wrap',
         }}>
-          <AnimatedStat value="73" label="Physics-Trained" highlight delay={200} />
-          <div style={{ color: '#333', fontSize: 24 }}>vs</div>
-          <AnimatedStat value="52" label="Geometry-Only" delay={400} />
-          <div style={{ width: 1, height: 50, background: 'rgba(255,255,255,0.1)' }} />
-          <div style={{ textAlign: 'left' }}>
-            <div style={{ fontSize: 32, fontWeight: 700, color: '#88FF00', fontFamily: 'monospace' }}>+40%</div>
-            <div style={{ fontSize: 12, color: '#666', marginTop: 4 }}>relative improvement</div>
-          </div>
+          {['NVIDIA Isaac Sim', 'ROS2', 'Unity', 'Unreal', 'REST API', 'MATLAB'].map(p => (
+            <span key={p} style={{
+              fontSize: 11,
+              color: '#444',
+              fontWeight: 500,
+              letterSpacing: 0.5,
+            }}>{p}</span>
+          ))}
         </div>
       </section>
 
       {/* THE PROBLEM */}
-      <section style={{ padding: '80px 24px', background: '#050508' }}>
-        <div style={{ maxWidth: 1000, margin: '0 auto' }}>
-          <div style={{ textAlign: 'center', marginBottom: 48 }}>
-            <span style={{ 
-              color: '#00D4AA', 
-              fontSize: 12, 
-              fontWeight: 600, 
-              textTransform: 'uppercase', 
-              letterSpacing: 2 
-            }}>The Opportunity</span>
+      <section style={{ 
+        padding: '70px 28px', 
+        background: '#030306',
+      }}>
+        <div style={{ maxWidth: 850, margin: '0 auto' }}>
+          <div style={{ textAlign: 'center', marginBottom: 36 }}>
             <h2 style={{ 
-              fontSize: 36, 
+              fontSize: 28, 
               fontWeight: 700, 
-              marginTop: 12,
-              letterSpacing: -1,
+              marginBottom: 14,
             }}>
-              Physics is a new layer of<br />
-              <span style={{ color: '#00D4AA' }}>building intelligence</span>
+              Your robots are <span style={{ color: '#FF4D00' }}>blind to physics.</span>
             </h2>
+            <p style={{ color: '#666', fontSize: 15, maxWidth: 550, margin: '0 auto' }}>
+              Geometry tells robots where walls are. It doesn't tell them which walls block WiFi, conduct heat, or reflect sound.
+            </p>
           </div>
-
-          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: 20 }}>
-            <ProblemCard
-              icon={WifiOff}
-              title="RF Dead Zones"
-              description="Concrete cores block WiFi. Robots lose connection mid-mission and fail. Camera images show nothing wrong."
-              color="#FF4D00"
-            />
-            <ProblemCard
-              icon={Thermometer}
-              title="Thermal Barriers"
-              description="HVAC zones and insulation create invisible boundaries that affect sensor performance and battery life."
-              color="#00FFE0"
-            />
-            <ProblemCard
-              icon={Volume2}
-              title="Acoustic Shadows"
-              description="Voice commands fail in acoustically dead areas. Audio-based localization breaks down near absorptive materials."
-              color="#8844FF"
-            />
+          
+          <PhysicsVisualization />
+          
+          <div style={{
+            display: 'grid',
+            gridTemplateColumns: 'repeat(3, 1fr)',
+            gap: 16,
+            marginTop: 28,
+          }}>
+            {[
+              { icon: Radio, label: 'RF attenuation', value: 'dB loss per material', color: '#00FFE0' },
+              { icon: Thermometer, label: 'Thermal conductivity', value: 'R-values, U-factors', color: '#FF4D00' },
+              { icon: Volume2, label: 'Acoustic properties', value: 'STC, absorption', color: '#8844FF' },
+            ].map(item => (
+              <div key={item.label} style={{
+                padding: '20px 16px',
+                background: 'rgba(255,255,255,0.02)',
+                border: '1px solid rgba(255,255,255,0.05)',
+                borderRadius: 12,
+                textAlign: 'center',
+              }}>
+                <item.icon size={22} color={item.color} style={{ marginBottom: 10 }} />
+                <div style={{ color: 'white', fontSize: 13, fontWeight: 600, marginBottom: 4 }}>{item.label}</div>
+                <div style={{ color: '#555', fontSize: 11 }}>{item.value}</div>
+              </div>
+            ))}
           </div>
         </div>
       </section>
 
       {/* LIVE DEMO */}
-      <section id="demo" style={{ padding: '80px 24px', background: '#000' }}>
-        <div style={{ maxWidth: 800, margin: '0 auto' }}>
-          <div style={{ textAlign: 'center', marginBottom: 40 }}>
+      <section style={{ padding: '70px 28px', background: '#000' }}>
+        <div style={{ maxWidth: 650, margin: '0 auto' }}>
+          <div style={{ textAlign: 'center', marginBottom: 32 }}>
             <span style={{ 
               color: '#00FFE0', 
-              fontSize: 12, 
+              fontSize: 11, 
               fontWeight: 600, 
               textTransform: 'uppercase', 
-              letterSpacing: 2 
-            }}>Live Demo</span>
-            <h2 style={{ 
-              fontSize: 36, 
-              fontWeight: 700, 
-              marginTop: 12,
-              letterSpacing: -1,
-            }}>
-              See the Difference
+              letterSpacing: 2,
+              marginBottom: 12,
+              display: 'block',
+            }}>INTERACTIVE DEMO</span>
+            <h2 style={{ fontSize: 26, fontWeight: 700, marginBottom: 10 }}>
+              Same mission. Different outcome.
             </h2>
-            <p style={{ color: '#666', marginTop: 12, fontSize: 16 }}>
-              Same building. Same goal. Only one robot knows about the RF dead zones.
+            <p style={{ color: '#555', fontSize: 14 }}>
+              The physics-trained robot avoids dead zones. The geometry-only robot doesn't know they exist.
             </p>
           </div>
-
-          <LiveComparisonDemo />
-
-          {/* Results breakdown */}
-          <div style={{ 
-            display: 'grid', 
-            gridTemplateColumns: '1fr 1fr', 
-            gap: 16, 
-            marginTop: 32 
-          }}>
-            <div style={{
-              background: 'rgba(255,68,68,0.05)',
-              borderRadius: 12,
-              padding: 20,
-              border: '1px solid rgba(255,68,68,0.15)',
-            }}>
-              <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 12 }}>
-                <X size={16} color="#ff4444" />
-                <span style={{ color: '#ff4444', fontWeight: 600, fontSize: 14 }}>Geometry-Only</span>
-              </div>
-              <ul style={{ margin: 0, padding: '0 0 0 20px', color: '#aaa', fontSize: 14, lineHeight: 1.9 }}>
-                <li>Trained on walls and obstacles only</li>
-                <li>No awareness of signal propagation</li>
-                <li>52% success rate on test buildings</li>
-                <li style={{ color: '#ff6666' }}>Performance degrades with complexity</li>
-              </ul>
-            </div>
-            <div style={{
-              background: 'rgba(0,255,224,0.05)',
-              borderRadius: 12,
-              padding: 20,
-              border: '1px solid rgba(0,255,224,0.15)',
-            }}>
-              <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 12 }}>
-                <Check size={16} color="#00FFE0" />
-                <span style={{ color: '#00FFE0', fontWeight: 600, fontSize: 14 }}>Physics-Trained</span>
-              </div>
-              <ul style={{ margin: 0, padding: '0 0 0 20px', color: '#aaa', fontSize: 14, lineHeight: 1.9 }}>
-                <li>Trained with RF signal feedback</li>
-                <li>Learns material attenuation (11.9 dB/m concrete)</li>
-                <li>73% navigation success with physics awareness</li>
-                <li style={{ color: '#00FFE0' }}>Adapts to increasing difficulty</li>
-              </ul>
-            </div>
-          </div>
+          <ComparisonDemo />
         </div>
       </section>
 
-      {/* MULTI-DOMAIN VALIDATION */}
-      <section style={{ padding: '80px 24px', background: '#050508' }}>
-        <div style={{ maxWidth: 900, margin: '0 auto' }}>
-          <div style={{ textAlign: 'center', marginBottom: 48 }}>
-            <span style={{ 
-              color: '#88FF00', 
-              fontSize: 12, 
-              fontWeight: 600, 
-              textTransform: 'uppercase', 
-              letterSpacing: 2 
-            }}>Validated Results</span>
-            <h2 style={{ 
-              fontSize: 36, 
-              fontWeight: 700, 
-              marginTop: 12,
-              letterSpacing: -1,
-            }}>
-              Proven Across 4 Physics Domains
+      {/* PROOF - FOUR DOMAINS */}
+      <section id="proof" style={{ padding: '70px 28px', background: '#030306' }}>
+        <div style={{ maxWidth: 950, margin: '0 auto' }}>
+          <div style={{ textAlign: 'center', marginBottom: 40 }}>
+            <h2 style={{ fontSize: 28, fontWeight: 700, marginBottom: 10 }}>
+              Validated across <span style={{ color: '#88FF00' }}>4 physics domains.</span>
             </h2>
-            <p style={{ color: '#999', marginTop: 12, fontSize: 16, maxWidth: 600, margin: '12px auto 0' }}>
-              A/B tested in NVIDIA Isaac Sim. Physics-trained robots outperform geometry-only baselines in every domain.
+            <p style={{ color: '#555', fontSize: 14 }}>
+              Physics-informed vs geometry-only training. Controlled A/B tests in NVIDIA Isaac Sim.
             </p>
           </div>
 
           <div style={{ 
             display: 'grid', 
             gridTemplateColumns: 'repeat(4, 1fr)', 
-            gap: 16,
+            gap: 14,
           }}>
             {[
-              { value: '24%', label: 'Faster', desc: 'Surface Friction', color: '#FF4D00', detail: 'Adaptive vs fixed traversal' },
-              { value: '45%', label: 'Fewer Drops', desc: 'RF Connectivity', color: '#00FFE0', detail: 'Signal-aware routing' },
-              { value: '79%', label: 'Fewer Failures', desc: 'Acoustic Zones', color: '#8844FF', detail: 'Sound-aware navigation' },
-              { value: '100%', label: 'vs 0%', desc: 'Thermal Planning', color: '#88FF00', detail: 'Physics wins completely' },
+              { value: '45%', metric: 'fewer signal drops', domain: 'RF PROPAGATION', desc: 'Maintains connectivity through walls', color: '#00FFE0' },
+              { value: '24%', metric: 'faster traversal', domain: 'SURFACE FRICTION', desc: 'Anticipates floor material changes', color: '#88FF00' },
+              { value: '79%', metric: 'fewer violations', domain: 'ACOUSTIC ZONES', desc: 'Respects quiet zones and barriers', color: '#8844FF' },
+              { value: '100%', metric: 'vs 0% baseline', domain: 'THERMAL AWARENESS', desc: 'Completes temperature-sensitive tasks', color: '#FF4D00' },
             ].map(stat => (
-              <div key={stat.desc} style={{
-                background: 'rgba(255,255,255,0.02)',
-                border: '1px solid rgba(255,255,255,0.08)',
-                borderRadius: 16,
-                padding: '32px 24px',
+              <div key={stat.domain} style={{
+                background: 'rgba(255,255,255,0.015)',
+                border: '1px solid rgba(255,255,255,0.04)',
+                borderRadius: 14,
+                padding: '28px 18px',
                 textAlign: 'center',
-                transition: 'all 0.3s',
               }}>
+                <div style={{ 
+                  fontSize: 10, 
+                  color: stat.color, 
+                  fontWeight: 600,
+                  letterSpacing: 1.5,
+                  marginBottom: 14,
+                }}>{stat.domain}</div>
                 <div style={{ 
                   fontSize: 36, 
                   fontWeight: 700, 
-                  color: stat.color, 
-                  fontFamily: 'monospace',
-                  marginBottom: 4,
-                }}>{stat.value}</div>
-                <div style={{ 
-                  fontSize: 14, 
                   color: 'white', 
-                  fontWeight: 600,
-                  marginBottom: 8,
-                }}>{stat.label}</div>
-                <div style={{ 
-                  fontSize: 12, 
-                  color: stat.color, 
-                  fontWeight: 500,
-                  marginBottom: 8,
-                  textTransform: 'uppercase',
-                  letterSpacing: 1,
-                }}>{stat.desc}</div>
-                <div style={{ 
-                  fontSize: 12, 
-                  color: '#888',
-                }}>{stat.detail}</div>
+                  fontFamily: 'system-ui',
+                  marginBottom: 6,
+                }}>{stat.value}</div>
+                <div style={{ fontSize: 12, color: '#777', marginBottom: 12 }}>{stat.metric}</div>
+                <div style={{ fontSize: 11, color: '#444', lineHeight: 1.4 }}>{stat.desc}</div>
               </div>
             ))}
           </div>
 
           <div style={{ 
-            display: 'flex',
-            justifyContent: 'center',
-            marginTop: 40,
+            display: 'flex', 
+            justifyContent: 'center', 
+            gap: 20, 
+            marginTop: 32,
+            flexWrap: 'wrap',
           }}>
-            <div style={{
-              padding: '16px 28px',
-              background: 'rgba(136,255,0,0.05)',
-              border: '1px solid rgba(136,255,0,0.2)',
-              borderRadius: 8,
+            <a href="/PhysForm_Technical_White_Paper.html" style={{ 
+              color: '#666', 
+              textDecoration: 'none',
+              fontSize: 13,
+              display: 'inline-flex',
+              alignItems: 'center',
+              gap: 6,
+              padding: '10px 18px',
+              border: '1px solid rgba(255,255,255,0.08)',
+              borderRadius: 6,
+            }}>
+              Read the White Paper <ExternalLink size={12} />
+            </a>
+            <div style={{ 
+              fontSize: 12, 
+              color: '#444',
               display: 'flex',
               alignItems: 'center',
-              gap: 12,
+              gap: 6,
             }}>
-              <Check size={18} color="#88FF00" />
-              <span style={{ color: '#aaa', fontSize: 14 }}>
-                All results statistically significant (p &lt; 0.001)
-              </span>
-              <span style={{ color: '#444' }}>|</span>
-              <a href="/PhysForm_Technical_White_Paper.html" style={{ 
-                color: '#88FF00', 
-                textDecoration: 'none',
-                fontWeight: 600,
-                fontSize: 14,
-                display: 'flex',
-                alignItems: 'center',
-                gap: 6,
-              }}>
-                Read the white paper <ExternalLink size={14} />
-              </a>
+              <Shield size={14} color="#444" />
+              All results statistically significant (p &lt; 0.001)
             </div>
           </div>
         </div>
       </section>
 
       {/* HOW IT WORKS */}
-      <section style={{ padding: '80px 24px', background: '#000' /* Dark to contrast with validation section */ }}>
-        <div style={{ maxWidth: 900, margin: '0 auto' }}>
-          <div style={{ textAlign: 'center', marginBottom: 48 }}>
-            <span style={{ 
-              color: '#8844FF', 
-              fontSize: 12, 
-              fontWeight: 600, 
-              textTransform: 'uppercase', 
-              letterSpacing: 2 
-            }}>The Approach</span>
-            <h2 style={{ 
-              fontSize: 36, 
-              fontWeight: 700, 
-              marginTop: 12,
-              letterSpacing: -1,
-            }}>
-              Labeled, Not Simulated
+      <section id="how" style={{ padding: '70px 28px', background: '#000' }}>
+        <div style={{ maxWidth: 850, margin: '0 auto' }}>
+          <div style={{ textAlign: 'center', marginBottom: 40 }}>
+            <h2 style={{ fontSize: 28, fontWeight: 700, marginBottom: 10 }}>
+              <span style={{ color: '#00FFE0' }}>Labeled</span>, not simulated.
             </h2>
-            <p style={{ color: '#999', marginTop: 12, fontSize: 16, maxWidth: 600, margin: '12px auto 0' }}>
-              Physics simulation is slow. We label synthetic buildings with engineering values directly—ASHRAE for thermal, ITU-R for RF—making training data generation 1000x faster.
+            <p style={{ color: '#555', fontSize: 14, maxWidth: 500, margin: '0 auto' }}>
+              Ray-tracing every signal path doesn't scale. We label geometry with validated engineering values directly. 1000× faster.
             </p>
           </div>
 
-          {/* Pipeline steps - 4 column grid to align with stats below */}
-          <div style={{ 
-            display: 'grid', 
-            gridTemplateColumns: 'repeat(4, 1fr)', 
-            gap: 16,
-          }}>
-            {[
-              { num: '01', label: 'Generate', desc: '20+ building archetypes' },
-              { num: '02', label: 'Label', desc: '11 physics channels per voxel' },
-              { num: '03', label: 'Train', desc: 'Curriculum RL with dense feedback' },
-              { num: '04', label: 'Deploy', desc: 'Isaac Sim / real robot' },
-            ].map((step) => (
-              <div key={step.num} style={{
-                background: 'rgba(255,255,255,0.02)',
-                border: '1px solid rgba(255,255,255,0.08)',
-                borderRadius: 12,
-                padding: '28px 20px',
-                textAlign: 'center',
-              }}>
-                <div style={{ 
-                  color: '#00FFE0', 
-                  fontSize: 13, 
-                  fontFamily: 'monospace', 
-                  marginBottom: 10,
-                  fontWeight: 600,
-                }}>{step.num}</div>
-                <div style={{ color: 'white', fontWeight: 600, fontSize: 17, marginBottom: 8 }}>{step.label}</div>
-                <div style={{ color: '#999', fontSize: 13 }}>{step.desc}</div>
-              </div>
-            ))}
-          </div>
-
-          {/* Stats */}
           <div style={{
             display: 'grid',
             gridTemplateColumns: 'repeat(4, 1fr)',
-            gap: 16,
-            marginTop: 32,
-            padding: '28px 24px',
-            background: 'rgba(0,0,0,0.4)',
-            borderRadius: 12,
-            border: '1px solid rgba(255,255,255,0.08)',
+            gap: 2,
+            background: 'rgba(255,255,255,0.04)',
+            borderRadius: 14,
+            overflow: 'hidden',
           }}>
             {[
-              { value: '20+', label: 'Building archetypes' },
-              { value: '45+', label: 'Material types' },
-              { value: '11', label: 'Physics channels' },
-              { value: '1000x', label: 'Faster than simulation' },
+              { num: '01', title: 'Generate', desc: '20+ building archetypes', detail: 'Office, hospital, warehouse, lab...', icon: Building },
+              { num: '02', title: 'Label', desc: '45+ materials library', detail: 'ASHRAE, ITU-R, ASTM standards', icon: Layers },
+              { num: '03', title: 'Encode', desc: '3D UNet learns mapping', detail: 'Geometry → 11 physics channels', icon: Activity },
+              { num: '04', title: 'Deploy', desc: 'Train your robots', detail: 'Isaac Sim, ROS2, Unity, Unreal', icon: Target },
+            ].map((step) => (
+              <div key={step.num} style={{
+                background: '#08080c',
+                padding: '32px 20px',
+                textAlign: 'center',
+              }}>
+                <step.icon size={24} color="#00FFE0" style={{ marginBottom: 14 }} />
+                <div style={{ color: 'white', fontWeight: 600, fontSize: 16, marginBottom: 6 }}>{step.title}</div>
+                <div style={{ color: '#888', fontSize: 12, marginBottom: 4 }}>{step.desc}</div>
+                <div style={{ color: '#444', fontSize: 11 }}>{step.detail}</div>
+              </div>
+            ))}
+          </div>
+
+          {/* Key specs */}
+          <div style={{
+            display: 'flex',
+            justifyContent: 'center',
+            gap: 40,
+            marginTop: 36,
+            flexWrap: 'wrap',
+          }}>
+            {[
+              { value: '0.125m', label: 'voxel resolution' },
+              { value: '8.95B', label: 'voxels trained' },
+              { value: '0.027', label: 'prediction RMSE' },
+              { value: '11', label: 'physics channels' },
             ].map(stat => (
               <div key={stat.label} style={{ textAlign: 'center' }}>
-                <div style={{ fontSize: 32, fontWeight: 700, color: 'white', fontFamily: 'monospace' }}>{stat.value}</div>
-                <div style={{ fontSize: 13, color: '#999', marginTop: 6 }}>{stat.label}</div>
+                <div style={{ fontSize: 24, fontWeight: 700, color: '#00FFE0', fontFamily: 'monospace' }}>{stat.value}</div>
+                <div style={{ fontSize: 11, color: '#555', marginTop: 4 }}>{stat.label}</div>
               </div>
             ))}
           </div>
         </div>
       </section>
 
-      {/* DEVELOPERS */}
-      <section id="developers" style={{ padding: '80px 24px', background: '#050508' }}>
-        <div style={{ maxWidth: 900, margin: '0 auto' }}>
-          <div style={{ textAlign: 'center', marginBottom: 48 }}>
-            <span style={{ 
-              color: '#00FFE0', 
-              fontSize: 12, 
-              fontWeight: 600, 
-              textTransform: 'uppercase', 
-              letterSpacing: 2 
-            }}>For Developers</span>
-            <h2 style={{ 
-              fontSize: 36, 
-              fontWeight: 700, 
-              marginTop: 12,
-              letterSpacing: -1,
-            }}>
-              Build With Physics Intelligence
+      {/* WHY NOW */}
+      <section style={{ padding: '70px 28px', background: '#030306' }}>
+        <div style={{ maxWidth: 800, margin: '0 auto' }}>
+          <div style={{ textAlign: 'center', marginBottom: 40 }}>
+            <h2 style={{ fontSize: 28, fontWeight: 700, marginBottom: 10 }}>
+              Why now?
             </h2>
-            <p style={{ color: '#999', marginTop: 12, fontSize: 16, maxWidth: 600, margin: '12px auto 0' }}>
-              Integrate physics-aware building data into your robotics stack. REST API for predictions, Isaac Sim plugin for simulation.
+          </div>
+
+          <div style={{
+            display: 'grid',
+            gridTemplateColumns: 'repeat(3, 1fr)',
+            gap: 16,
+          }}>
+            {[
+              { 
+                title: 'Indoor is the frontier', 
+                desc: 'Outdoor spatial AI is mostly solved. Buildings are governed by invisible physics that current models can't see.',
+                icon: Building,
+              },
+              { 
+                title: 'Standards exist', 
+                desc: 'ASHRAE, ITU-R, ASTM already define the physics. We encode it into training data instead of learning from scratch.',
+                icon: Shield,
+              },
+              { 
+                title: 'Robots are shipping', 
+                desc: 'Warehouse robots, delivery bots, autonomous systems — they all fail when they hit RF dead zones or thermal boundaries.',
+                icon: Clock,
+              },
+            ].map(item => (
+              <div key={item.title} style={{
+                padding: '28px 22px',
+                background: 'rgba(255,255,255,0.015)',
+                border: '1px solid rgba(255,255,255,0.04)',
+                borderRadius: 14,
+              }}>
+                <item.icon size={22} color="#00FFE0" style={{ marginBottom: 14 }} />
+                <h3 style={{ color: 'white', fontSize: 15, fontWeight: 600, marginBottom: 10 }}>{item.title}</h3>
+                <p style={{ color: '#666', fontSize: 13, lineHeight: 1.55 }}>{item.desc}</p>
+              </div>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      {/* DEVELOPER TOOLS */}
+      <section style={{ padding: '70px 28px', background: '#000' }}>
+        <div style={{ maxWidth: 900, margin: '0 auto' }}>
+          <div style={{ textAlign: 'center', marginBottom: 40 }}>
+            <h2 style={{ fontSize: 28, fontWeight: 700, marginBottom: 10 }}>
+              Ship faster.
+            </h2>
+            <p style={{ color: '#555', fontSize: 14 }}>
+              REST API. Isaac Sim plugin. Interactive building modeler.
             </p>
           </div>
 
           <div style={{
             display: 'grid',
-            gridTemplateColumns: '1fr 1fr',
-            gap: 24,
-          }}>
-            {/* Encoder API Card */}
-            <div style={{
-              background: 'rgba(255,255,255,0.02)',
-              border: '1px solid rgba(255,255,255,0.08)',
-              borderRadius: 16,
-              padding: 28,
-              transition: 'all 0.3s',
-            }}>
-              <div style={{
-                display: 'flex',
-                alignItems: 'center',
-                gap: 12,
-                marginBottom: 20,
-              }}>
-                <div style={{
-                  width: 48,
-                  height: 48,
-                  borderRadius: 10,
-                  background: 'rgba(0,255,224,0.1)',
-                  display: 'flex',
-                  alignItems: 'center',
-                  justifyContent: 'center',
-                }}>
-                  <Zap size={24} color="#00FFE0" />
-                </div>
-                <div>
-                  <h3 style={{ color: 'white', fontSize: 18, fontWeight: 600, margin: 0 }}>Encoder API</h3>
-                  <p style={{ color: '#00FFE0', fontSize: 13, margin: '4px 0 0' }}>REST + Docker</p>
-                </div>
-              </div>
-              <p style={{ color: '#aaa', fontSize: 14, lineHeight: 1.7, marginBottom: 16 }}>
-                Send voxelized geometry, get 11 physics channels back. RF permittivity, thermal conductivity, acoustic absorption, surface friction, and more.
-              </p>
-              <div style={{ 
-                background: 'rgba(0,0,0,0.3)', 
-                borderRadius: 8, 
-                padding: 16,
-                fontFamily: 'monospace',
-                fontSize: 13,
-                color: '#888',
-                marginBottom: 16,
-              }}>
-                <div style={{ color: '#666', marginBottom: 8 }}>POST /predict</div>
-                <div style={{ color: '#00FFE0' }}>→ 11 channels × 64³ voxels</div>
-              </div>
-              <a href="https://github.com/physform/physform-api" target="_blank" rel="noopener noreferrer" style={{
-                display: 'inline-flex',
-                alignItems: 'center',
-                gap: 8,
-                color: '#00FFE0',
-                textDecoration: 'none',
-                fontSize: 14,
-                fontWeight: 600,
-              }}>
-                View on GitHub <ExternalLink size={14} />
-              </a>
-            </div>
-
-            {/* Isaac Sim Plugin Card */}
-            <div style={{
-              background: 'rgba(255,255,255,0.02)',
-              border: '1px solid rgba(255,255,255,0.08)',
-              borderRadius: 16,
-              padding: 28,
-              transition: 'all 0.3s',
-            }}>
-              <div style={{
-                display: 'flex',
-                alignItems: 'center',
-                gap: 12,
-                marginBottom: 20,
-              }}>
-                <div style={{
-                  width: 48,
-                  height: 48,
-                  borderRadius: 10,
-                  background: 'rgba(118,185,0,0.15)',
-                  display: 'flex',
-                  alignItems: 'center',
-                  justifyContent: 'center',
-                }}>
-                  <Building2 size={24} color="#76B900" />
-                </div>
-                <div>
-                  <h3 style={{ color: 'white', fontSize: 18, fontWeight: 600, margin: 0 }}>Isaac Sim Plugin</h3>
-                  <p style={{ color: '#76B900', fontSize: 13, margin: '4px 0 0' }}>Omniverse Extension</p>
-                </div>
-              </div>
-              <p style={{ color: '#aaa', fontSize: 14, lineHeight: 1.7, marginBottom: 16 }}>
-                Generate physics-labeled buildings directly in Isaac Sim. 20 archetypes, RF heatmaps at 2.4/5/28 GHz, thermal zones, USD export with custom attributes.
-              </p>
-              <div style={{ 
-                background: 'rgba(0,0,0,0.3)', 
-                borderRadius: 8, 
-                padding: 16,
-                fontFamily: 'monospace',
-                fontSize: 13,
-                color: '#888',
-                marginBottom: 16,
-              }}>
-                <div style={{ color: '#666', marginBottom: 8 }}>physform:rf_loss_dB = 12.0</div>
-                <div style={{ color: '#76B900' }}>→ Custom USD attributes</div>
-              </div>
-              <a href="https://github.com/physform/physform-isaac-sim" target="_blank" rel="noopener noreferrer" style={{
-                display: 'inline-flex',
-                alignItems: 'center',
-                gap: 8,
-                color: '#76B900',
-                textDecoration: 'none',
-                fontSize: 14,
-                fontWeight: 600,
-              }}>
-                View on GitHub <ExternalLink size={14} />
-              </a>
-            </div>
-          </div>
-
-          {/* Integration badges */}
-          <div style={{
-            display: 'flex',
-            justifyContent: 'center',
+            gridTemplateColumns: 'repeat(3, 1fr)',
             gap: 16,
-            marginTop: 32,
           }}>
-            {['Docker', 'FastAPI', 'PyTorch', 'Isaac Sim', 'Omniverse'].map(tech => (
-              <div key={tech} style={{
-                padding: '8px 16px',
-                background: 'rgba(255,255,255,0.03)',
-                border: '1px solid rgba(255,255,255,0.08)',
-                borderRadius: 6,
-                fontSize: 13,
-                color: '#666',
+            {[
+              { 
+                title: 'Encoder API', 
+                subtitle: 'REST + Docker',
+                desc: 'POST voxelized geometry, GET 11 physics channels. Deploy anywhere.',
+                code: 'curl -X POST /predict -d @building.json',
+                color: '#00FFE0',
+              },
+              { 
+                title: 'Isaac Sim Plugin', 
+                subtitle: 'Omniverse Extension',
+                desc: 'Generate physics-labeled buildings directly in simulation. USD metadata.',
+                code: 'omni.physform.generate(archetype="office")',
+                color: '#76B900',
+              },
+              { 
+                title: 'Wall Builder', 
+                subtitle: 'Interactive Editor',
+                desc: 'Draw rooms, walls, doors. Physics labels applied automatically.',
+                code: '45+ materials • 11 physics channels',
+                color: '#8844FF',
+              },
+            ].map(tool => (
+              <div key={tool.title} style={{
+                background: 'rgba(255,255,255,0.015)',
+                border: '1px solid rgba(255,255,255,0.04)',
+                borderRadius: 14,
+                padding: 24,
               }}>
-                {tech}
+                <div style={{ color: tool.color, fontSize: 10, fontWeight: 600, letterSpacing: 1.5, marginBottom: 8 }}>
+                  {tool.subtitle.toUpperCase()}
+                </div>
+                <h3 style={{ color: 'white', fontSize: 18, fontWeight: 600, marginBottom: 10 }}>{tool.title}</h3>
+                <p style={{ color: '#777', fontSize: 13, lineHeight: 1.5, marginBottom: 14 }}>{tool.desc}</p>
+                <div style={{ 
+                  background: 'rgba(0,0,0,0.5)', 
+                  borderRadius: 6, 
+                  padding: '10px 14px',
+                  fontFamily: 'monospace',
+                  fontSize: 11,
+                  color: '#555',
+                }}>
+                  {tool.code}
+                </div>
               </div>
             ))}
-          </div>
-        </div>
-      </section>
-
-      {/* CREDIBILITY */}
-      <section id="research" style={{ padding: '80px 24px', background: '#000' }}>
-        <div style={{ maxWidth: 800, margin: '0 auto' }}>
-          <div style={{ textAlign: 'center', marginBottom: 48 }}>
-            <span style={{ 
-              color: '#88FF00', 
-              fontSize: 12, 
-              fontWeight: 600, 
-              textTransform: 'uppercase', 
-              letterSpacing: 2 
-            }}>Built By</span>
-            <h2 style={{ 
-              fontSize: 36, 
-              fontWeight: 700, 
-              marginTop: 12,
-              letterSpacing: -1,
-            }}>
-              Architecture Meets AI
-            </h2>
-          </div>
-
-          <div style={{
-            display: 'grid',
-            gridTemplateColumns: '1fr 1fr',
-            gap: 24,
-          }}>
-            {/* Founder card */}
-            <div style={{
-              background: 'rgba(255,255,255,0.02)',
-              border: '1px solid rgba(255,255,255,0.08)',
-              borderRadius: 16,
-              padding: 28,
-            }}>
-              <div style={{
-                width: 64,
-                height: 64,
-                borderRadius: 12,
-                background: 'linear-gradient(135deg, #00FFE0, #FF4D00)',
-                marginBottom: 20,
-                display: 'flex',
-                alignItems: 'center',
-                justifyContent: 'center',
-              }}>
-                <Users size={28} color="white" />
-              </div>
-              <h3 style={{ color: 'white', fontSize: 18, fontWeight: 600, marginBottom: 8 }}>Jake Bienkiewicz</h3>
-              <p style={{ color: '#00FFE0', fontSize: 13, marginBottom: 12 }}>Founder & CEO</p>
-              <p style={{ color: '#aaa', fontSize: 15, lineHeight: 1.7, margin: 0 }}>
-                Licensed architect with 15+ years in building science. Former MathWorks. 
-                Combining architectural physics knowledge with spatial AI to solve indoor robotics.
-              </p>
-            </div>
-
-            {/* Validation card */}
-            <div style={{
-              background: 'rgba(255,255,255,0.02)',
-              border: '1px solid rgba(255,255,255,0.08)',
-              borderRadius: 16,
-              padding: 28,
-            }}>
-              <div style={{
-                width: 64,
-                height: 64,
-                borderRadius: 12,
-                background: 'rgba(118,185,0,0.15)',
-                marginBottom: 20,
-                display: 'flex',
-                alignItems: 'center',
-                justifyContent: 'center',
-              }}>
-                <Shield size={28} color="#76B900" />
-              </div>
-              <h3 style={{ color: 'white', fontSize: 18, fontWeight: 600, marginBottom: 8 }}>Validated on NVIDIA</h3>
-              <p style={{ color: '#76B900', fontSize: 13, marginBottom: 12 }}>Isaac Sim Integration</p>
-              <p style={{ color: '#aaa', fontSize: 15, lineHeight: 1.7, margin: 0 }}>
-                Physics data exports to USD format for NVIDIA Omniverse. 
-                Training pipeline validated on Isaac Sim. Built for NVIDIA ecosystem.
-              </p>
-            </div>
           </div>
         </div>
       </section>
 
       {/* FINAL CTA */}
       <section style={{ 
-        padding: '100px 24px', 
-        background: 'linear-gradient(180deg, #050508 0%, #000 100%)',
+        padding: '80px 28px', 
+        background: 'linear-gradient(180deg, #030306 0%, #000 100%)',
         textAlign: 'center',
       }}>
-        <div style={{ maxWidth: 600, margin: '0 auto' }}>
+        <div style={{ maxWidth: 550, margin: '0 auto' }}>
           <h2 style={{
-            fontSize: 40,
+            fontSize: 34,
             fontWeight: 700,
             marginBottom: 16,
-            letterSpacing: -1,
+            letterSpacing: -0.5,
           }}>
-            Ready for Robots That<br />
+            The physics layer<br />
             <span style={{
               background: 'linear-gradient(90deg, #00FFE0, #FF4D00)',
               WebkitBackgroundClip: 'text',
               WebkitTextFillColor: 'transparent',
-            }}>Understand Physics?</span>
+            }}>Isaac Sim is missing.</span>
           </h2>
-          <p style={{ color: '#888', fontSize: 16, marginBottom: 32 }}>
-            Join early access for pilot partnerships, research collaboration, or Isaac Sim integration.
+          <p style={{ color: '#555', fontSize: 14, marginBottom: 28 }}>
+            Early access for robotics teams building with NVIDIA.
           </p>
-          <div style={{ display: 'flex', justifyContent: 'center', marginBottom: 32 }}>
+          <div style={{ display: 'flex', justifyContent: 'center' }}>
             <EmailCapture />
           </div>
         </div>
@@ -1180,32 +1136,27 @@ export default function PhysFormSite() {
 
       {/* FOOTER */}
       <footer style={{ 
-        padding: '32px 24px', 
-        borderTop: '1px solid rgba(255,255,255,0.05)',
+        padding: '28px', 
+        borderTop: '1px solid rgba(255,255,255,0.04)',
         background: '#000',
       }}>
         <div style={{
-          maxWidth: 1000,
+          maxWidth: 950,
           margin: '0 auto',
           display: 'flex',
           justifyContent: 'space-between',
           alignItems: 'center',
         }}>
-          <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
-            <div style={{
-              width: 24,
-              height: 24,
-              borderRadius: 6,
-              background: 'linear-gradient(135deg, #00FFE0, #FF4D00)',
-            }} />
-            <span style={{ fontWeight: 600, fontSize: 14 }}>PhysForm</span>
+          <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+            <Zap size={14} color="#00FFE0" />
+            <span style={{ fontWeight: 600, fontSize: 13 }}>PhysForm</span>
           </div>
-          <div style={{ color: '#555', fontSize: 12 }}>
-            © 2025 Building Physics Studio LLC
+          <div style={{ color: '#333', fontSize: 11 }}>
+            © 2026 Building Physics Studio LLC · Massachusetts
           </div>
           <div style={{ display: 'flex', gap: 20 }}>
-            <a href="mailto:jake@physform.ai" style={{ color: '#666', fontSize: 13, textDecoration: 'none' }}>Contact</a>
-            <a href="#" style={{ color: '#666', fontSize: 13, textDecoration: 'none' }}>Research</a>
+            <a href="mailto:jake@physform.com" style={{ color: '#444', fontSize: 12, textDecoration: 'none' }}>jake@physform.com</a>
+            <a href="/PhysForm_Technical_White_Paper.html" style={{ color: '#444', fontSize: 12, textDecoration: 'none' }}>White Paper</a>
           </div>
         </div>
       </footer>
