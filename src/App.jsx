@@ -1049,7 +1049,7 @@ export default function PhysFormSite() {
       {/* NAV */}
       <nav className="nav">
         <div className="nav-logo">
-          <div className="nav-logo-icon">🏭</div>
+          <div className="nav-logo-icon">▒</div>
           <span className="nav-logo-text">PhysForm</span>
         </div>
         
@@ -1294,7 +1294,7 @@ export default function PhysFormSite() {
       <footer className="footer">
         <div className="footer-inner">
           <div className="footer-logo">
-            <span>🏭</span>
+            <span>▒</span>
             <span>PhysForm</span>
           </div>
           <div>© 2026 Building Physics Studio LLC</div>
