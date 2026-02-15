@@ -1,10 +1,25 @@
-import React, { useState, Suspense, lazy } from 'react';
+import React, { useState, useEffect, Suspense, lazy } from 'react';
 import PhysicsReveal from './components/PhysicsReveal';
 import ModelerSection from './components/ModelerSection';
 
 // Lazy load heavy 3D components
 const UnifiedDemo = lazy(() => import('./components/UnifiedDemo'));
 const Physics3D = lazy(() => import('./components/Physics3D'));
+
+// Mobile detection hook
+function useIsMobile() {
+  const getIsMobile = () => {
+    if (typeof window === 'undefined') return false;
+    return window.innerWidth < 768 || /iPhone|iPad|iPod|Android/i.test(navigator.userAgent);
+  };
+  const [isMobile, setIsMobile] = useState(getIsMobile);
+  useEffect(() => {
+    const check = () => setIsMobile(getIsMobile());
+    window.addEventListener('resize', check);
+    return () => window.removeEventListener('resize', check);
+  }, []);
+  return isMobile;
+}
 
 // ============================================================================
 // ICONS (minimal SVG)
@@ -99,6 +114,7 @@ function EmailCapture({ dark = false }) {
 // ============================================================================
 export default function PhysFormSite() {
   const [mobileNavOpen, setMobileNavOpen] = useState(false);
+  const isMobile = useIsMobile();
   
   return (
     <div className="site">
@@ -1174,10 +1190,11 @@ export default function PhysFormSite() {
         </div>
       </section>
 
-      {/* 3D BUILDING MODELER */}
-      <ModelerSection />
+      {/* 3D BUILDING MODELER (Desktop Only) */}
+      {!isMobile && <ModelerSection />}
 
-      {/* UNIFIED 3D DEMO - Hero Demo */}
+      {/* UNIFIED 3D DEMO - Hero Demo (Desktop Only) */}
+      {!isMobile && (
       <section id="demo" className="section section-dark">
         <div className="container">
           <div className="section-header" style={{ textAlign: 'center', maxWidth: '700px', margin: '0 auto 48px' }}>
@@ -1195,8 +1212,10 @@ export default function PhysFormSite() {
           </Suspense>
         </div>
       </section>
+      )}
 
-      {/* 3D PHYSICS VISUALIZATION - Volumetric View */}
+      {/* 3D PHYSICS VISUALIZATION - Volumetric View (Desktop Only) */}
+      {!isMobile && (
       <section className="section section-gray">
         <div className="container">
           <div className="section-header" style={{ textAlign: 'center', maxWidth: '700px', margin: '0 auto 48px' }}>
@@ -1214,6 +1233,7 @@ export default function PhysFormSite() {
           </Suspense>
         </div>
       </section>
+      )}
 
       {/* HOW IT WORKS */}
       <section id="how-it-works" className="section">

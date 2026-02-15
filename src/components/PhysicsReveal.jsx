@@ -1028,15 +1028,18 @@ function MobileFallback({ showPhysics, physicsChannel, encoderProgress }) {
     if (!canvas) return;
     
     const ctx = canvas.getContext('2d');
+    if (!ctx) return;
+    
     const dpr = window.devicePixelRatio || 1;
     const rect = canvas.getBoundingClientRect();
     
-    canvas.width = rect.width * dpr;
-    canvas.height = rect.height * dpr;
-    ctx.scale(dpr, dpr);
+    // Guard against zero dimensions
+    const width = rect.width || 300;
+    const height = rect.height || 400;
     
-    const width = rect.width;
-    const height = rect.height;
+    canvas.width = width * dpr;
+    canvas.height = height * dpr;
+    ctx.scale(dpr, dpr);
     
     // Dark background
     ctx.fillStyle = '#0a0a15';
@@ -1178,15 +1181,18 @@ function MobileFallback({ showPhysics, physicsChannel, encoderProgress }) {
   );
 }
 
-// Mobile detection hook
+// Mobile detection hook - check synchronously to avoid flash
 function useIsMobile() {
-  const [isMobile, setIsMobile] = useState(false);
+  // Check immediately on first render (works client-side)
+  const getIsMobile = () => {
+    if (typeof window === 'undefined') return false;
+    return window.innerWidth < 768 || /iPhone|iPad|iPod|Android/i.test(navigator.userAgent);
+  };
+  
+  const [isMobile, setIsMobile] = useState(getIsMobile);
   
   React.useEffect(() => {
-    const checkMobile = () => {
-      setIsMobile(window.innerWidth < 768 || /iPhone|iPad|iPod|Android/i.test(navigator.userAgent));
-    };
-    checkMobile();
+    const checkMobile = () => setIsMobile(getIsMobile());
     window.addEventListener('resize', checkMobile);
     return () => window.removeEventListener('resize', checkMobile);
   }, []);
