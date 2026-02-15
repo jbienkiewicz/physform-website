@@ -224,7 +224,6 @@ function BuildingFloor({ showPhysics, encoderProgress }) {
             color="#4a4a6a"
             anchorX="center"
             anchorY="middle"
-            font="/Inter-Medium.woff"
           >
             {room.name}
           </Text>
