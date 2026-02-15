@@ -1016,11 +1016,190 @@ function ChannelSelector({ channel, setChannel, disabled }) {
 // MAIN COMPONENT
 // ============================================================================
 
+// ============================================================================
+// MOBILE FALLBACK - Simple 2D Canvas visualization
+// ============================================================================
+
+function MobileFallback({ showPhysics, physicsChannel, encoderProgress }) {
+  const canvasRef = useRef(null);
+  
+  React.useEffect(() => {
+    const canvas = canvasRef.current;
+    if (!canvas) return;
+    
+    const ctx = canvas.getContext('2d');
+    const dpr = window.devicePixelRatio || 1;
+    const rect = canvas.getBoundingClientRect();
+    
+    canvas.width = rect.width * dpr;
+    canvas.height = rect.height * dpr;
+    ctx.scale(dpr, dpr);
+    
+    const width = rect.width;
+    const height = rect.height;
+    
+    // Dark background
+    ctx.fillStyle = '#0a0a15';
+    ctx.fillRect(0, 0, width, height);
+    
+    // Grid
+    ctx.strokeStyle = '#1a1a2a';
+    ctx.lineWidth = 1;
+    for (let x = 0; x < width; x += 30) {
+      ctx.beginPath();
+      ctx.moveTo(x, 0);
+      ctx.lineTo(x, height);
+      ctx.stroke();
+    }
+    for (let y = 0; y < height; y += 30) {
+      ctx.beginPath();
+      ctx.moveTo(0, y);
+      ctx.lineTo(width, y);
+      ctx.stroke();
+    }
+    
+    // Building layout
+    const padding = 30;
+    const buildingW = width - padding * 2;
+    const buildingH = height - padding * 2;
+    
+    // Rooms
+    const rooms = [
+      { x: 0, y: 0, w: 0.33, h: 0.45, name: 'Lobby', dbLoss: 8 },
+      { x: 0.35, y: 0, w: 0.3, h: 0.45, name: 'Office', dbLoss: 12 },
+      { x: 0.67, y: 0, w: 0.33, h: 0.45, name: 'Core', dbLoss: 45, isCore: true },
+      { x: 0, y: 0.5, w: 0.4, h: 0.35, name: 'Conference', dbLoss: 8 },
+      { x: 0.42, y: 0.5, w: 0.25, h: 0.35, name: 'Server', dbLoss: 52 },
+      { x: 0.69, y: 0.5, w: 0.31, h: 0.35, name: 'Break', dbLoss: 12 },
+    ];
+    
+    // Draw physics overlay if enabled
+    if (showPhysics && encoderProgress > 0) {
+      const alpha = encoderProgress * 0.4;
+      
+      // WiFi source
+      const sourceX = padding + buildingW * 0.15;
+      const sourceY = padding + buildingH * 0.2;
+      
+      // Signal gradient
+      const maxRadius = Math.max(buildingW, buildingH);
+      for (let r = maxRadius; r > 0; r -= 20) {
+        const intensity = 1 - (r / maxRadius);
+        ctx.beginPath();
+        ctx.arc(sourceX, sourceY, r, 0, Math.PI * 2);
+        ctx.fillStyle = `rgba(59, 130, 246, ${intensity * alpha * 0.15})`;
+        ctx.fill();
+      }
+      
+      // Dead zone behind core
+      const coreX = padding + buildingW * 0.67;
+      const coreY = padding;
+      const coreW = buildingW * 0.33;
+      const coreH = buildingH * 0.45;
+      ctx.fillStyle = `rgba(239, 68, 68, ${alpha * 0.5})`;
+      ctx.fillRect(coreX, coreY, coreW, coreH);
+      
+      // Dead zone label
+      ctx.fillStyle = '#EF4444';
+      ctx.font = 'bold 11px system-ui';
+      ctx.textAlign = 'center';
+      ctx.fillText('DEAD ZONE', coreX + coreW/2, coreY + coreH/2 - 8);
+      ctx.fillText('-92 dBm', coreX + coreW/2, coreY + coreH/2 + 8);
+    }
+    
+    // Draw rooms
+    rooms.forEach(room => {
+      const rx = padding + buildingW * room.x;
+      const ry = padding + buildingH * room.y;
+      const rw = buildingW * room.w;
+      const rh = buildingH * room.h;
+      
+      // Room fill
+      ctx.fillStyle = room.isCore ? '#1a1a2e' : '#0f0f1a';
+      ctx.fillRect(rx, ry, rw, rh);
+      
+      // Room border
+      ctx.strokeStyle = showPhysics && room.dbLoss > 30 ? '#EF4444' : '#333';
+      ctx.lineWidth = showPhysics && room.dbLoss > 30 ? 3 : 1;
+      ctx.strokeRect(rx, ry, rw, rh);
+      
+      // Room name
+      ctx.fillStyle = '#666';
+      ctx.font = '11px system-ui';
+      ctx.textAlign = 'center';
+      ctx.fillText(room.name, rx + rw/2, ry + rh/2);
+      
+      // dB loss if physics shown
+      if (showPhysics && encoderProgress > 0.5 && room.dbLoss > 0) {
+        ctx.fillStyle = room.dbLoss > 30 ? '#EF4444' : '#888';
+        ctx.font = 'bold 10px monospace';
+        ctx.fillText(`${room.dbLoss} dB`, rx + rw/2, ry + rh/2 + 14);
+      }
+    });
+    
+    // WiFi source indicator
+    const sourceX = padding + buildingW * 0.15;
+    const sourceY = padding + buildingH * 0.2;
+    ctx.beginPath();
+    ctx.arc(sourceX, sourceY, 8, 0, Math.PI * 2);
+    ctx.fillStyle = '#3B82F6';
+    ctx.fill();
+    ctx.fillStyle = '#fff';
+    ctx.font = 'bold 8px system-ui';
+    ctx.textAlign = 'center';
+    ctx.fillText('📡', sourceX, sourceY + 3);
+    
+    // Building border
+    ctx.strokeStyle = '#444';
+    ctx.lineWidth = 2;
+    ctx.strokeRect(padding, padding, buildingW, buildingH);
+    
+    // Label
+    ctx.fillStyle = '#888';
+    ctx.font = '12px system-ui';
+    ctx.textAlign = 'center';
+    ctx.fillText(
+      showPhysics ? 'What PhysForm reveals' : 'What your AI sees', 
+      width/2, 
+      height - 10
+    );
+    
+  }, [showPhysics, physicsChannel, encoderProgress]);
+  
+  return (
+    <canvas 
+      ref={canvasRef}
+      style={{ 
+        width: '100%', 
+        height: '100%',
+        display: 'block',
+      }}
+    />
+  );
+}
+
+// Mobile detection hook
+function useIsMobile() {
+  const [isMobile, setIsMobile] = useState(false);
+  
+  React.useEffect(() => {
+    const checkMobile = () => {
+      setIsMobile(window.innerWidth < 768 || /iPhone|iPad|iPod|Android/i.test(navigator.userAgent));
+    };
+    checkMobile();
+    window.addEventListener('resize', checkMobile);
+    return () => window.removeEventListener('resize', checkMobile);
+  }, []);
+  
+  return isMobile;
+}
+
 export default function PhysicsReveal() {
   const [showPhysics, setShowPhysics] = useState(false);
   const [encoderProgress, setEncoderProgress] = useState(0);
   const [isProcessing, setIsProcessing] = useState(false);
   const [physicsChannel, setPhysicsChannel] = useState('rf');
+  const isMobile = useIsMobile();
   
   // Handle toggle with encoder animation
   const handleToggle = useCallback(() => {
@@ -1131,8 +1310,16 @@ export default function PhysicsReveal() {
           border: '1px solid rgba(255,255,255,0.1)',
           boxShadow: '0 0 60px rgba(0,0,0,0.5)',
         }}>
-          {/* 3D Canvas */}
-          <div style={{ height: '550px', position: 'relative' }}>
+          {/* 3D Canvas or Mobile Fallback */}
+          <div style={{ height: isMobile ? '400px' : '550px', position: 'relative' }}>
+            {isMobile ? (
+              /* Mobile Fallback - Simple 2D visualization */
+              <MobileFallback 
+                showPhysics={showPhysics} 
+                physicsChannel={physicsChannel}
+                encoderProgress={encoderProgress}
+              />
+            ) : (
             <Suspense fallback={
               <div style={{
                 height: '100%',
@@ -1161,8 +1348,10 @@ export default function PhysicsReveal() {
                 />
               </Canvas>
             </Suspense>
+            )}
             
-            {/* Encoder status overlay */}
+            {/* Encoder status overlay - simplified on mobile */}
+            {!isMobile && (
             <div style={{
               position: 'absolute',
               top: '20px',
@@ -1174,8 +1363,10 @@ export default function PhysicsReveal() {
                 channelCount={11}
               />
             </div>
+            )}
             
-            {/* Isaac Sim badge */}
+            {/* Isaac Sim badge - hide on mobile */}
+            {!isMobile && (
             <div style={{
               position: 'absolute',
               top: '20px',
@@ -1183,8 +1374,10 @@ export default function PhysicsReveal() {
             }}>
               <IsaacSimBadge active={showPhysics && encoderProgress === 1} />
             </div>
+            )}
             
-            {/* Channel selector */}
+            {/* Channel selector - hide on mobile for simplicity */}
+            {!isMobile && (
             <div style={{
               position: 'absolute',
               bottom: '20px',
@@ -1196,8 +1389,10 @@ export default function PhysicsReveal() {
                 disabled={!showPhysics}
               />
             </div>
+            )}
             
-            {/* View hint */}
+            {/* View hint - desktop only */}
+            {!isMobile && (
             <div style={{
               position: 'absolute',
               bottom: '20px',
@@ -1214,6 +1409,7 @@ export default function PhysicsReveal() {
               </svg>
               Drag to orbit • Scroll to zoom
             </div>
+            )}
           </div>
           
           {/* Toggle Control */}
@@ -1271,14 +1467,17 @@ export default function PhysicsReveal() {
         </div>
         
         {/* Stats */}
+        {/* Stats - simplified on mobile */}
         <div style={{ marginTop: '32px' }}>
           <StatsBadges showPhysics={showPhysics} encoderProgress={encoderProgress} />
         </div>
         
-        {/* Pipeline Visual */}
+        {/* Pipeline Visual - hide on mobile */}
+        {!isMobile && (
         <div style={{ marginTop: '32px' }}>
           <PipelineVisual showPhysics={showPhysics} encoderProgress={encoderProgress} />
         </div>
+        )}
         
         {/* Bottom tagline */}
         <div style={{
