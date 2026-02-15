@@ -1,4 +1,5 @@
-import React, { useState, useEffect, useRef, Suspense, lazy } from 'react';
+import React, { useState, Suspense, lazy } from 'react';
+import PhysicsReveal from './components/PhysicsReveal';
 import ModelerSection from './components/ModelerSection';
 
 // Lazy load heavy 3D components
@@ -62,168 +63,6 @@ const platforms = [
 ];
 
 // ============================================================================
-// BUILDING VISUALIZATION
-// ============================================================================
-function BuildingDiagram({ showPhysics = false }) {
-  const canvasRef = useRef(null);
-  
-  useEffect(() => {
-    const canvas = canvasRef.current;
-    if (!canvas) return;
-    const ctx = canvas.getContext('2d');
-    const dpr = window.devicePixelRatio || 1;
-    const rect = canvas.getBoundingClientRect();
-    
-    canvas.width = rect.width * dpr;
-    canvas.height = rect.height * dpr;
-    ctx.scale(dpr, dpr);
-    
-    const width = rect.width;
-    const height = rect.height;
-    
-    // Background
-    ctx.fillStyle = '#FAFAFA';
-    ctx.fillRect(0, 0, width, height);
-    
-    const padding = 32;
-    const buildingX = padding;
-    const buildingY = padding;
-    const buildingW = width - padding * 2;
-    const buildingH = height - padding * 2;
-    
-    const rooms = [
-      { x: 0, y: 0, w: 0.4, h: 0.5, name: 'Office A' },
-      { x: 0.4, y: 0, w: 0.35, h: 0.5, name: 'Office B' },
-      { x: 0.75, y: 0, w: 0.25, h: 0.6, name: 'Server' },
-      { x: 0, y: 0.5, w: 0.45, h: 0.5, name: 'Conference' },
-      { x: 0.45, y: 0.5, w: 0.3, h: 0.5, name: 'Lobby' },
-      { x: 0.75, y: 0.6, w: 0.25, h: 0.4, name: 'Break' },
-    ];
-    
-    if (showPhysics) {
-      const signalStrength = [0.95, 0.6, 0.12, 0.5, 0.4, 0.18];
-      
-      rooms.forEach((room, i) => {
-        const rx = buildingX + buildingW * room.x;
-        const ry = buildingY + buildingH * room.y;
-        const rw = buildingW * room.w;
-        const rh = buildingH * room.h;
-        
-        const signal = signalStrength[i];
-        // Green to red gradient
-        const r = Math.floor(239 * (1 - signal) + 34 * signal);
-        const g = Math.floor(68 * (1 - signal) + 197 * signal);
-        const b = Math.floor(68 * (1 - signal) + 94 * signal);
-        
-        ctx.fillStyle = `rgba(${r}, ${g}, ${b}, 0.15)`;
-        ctx.fillRect(rx + 1, ry + 1, rw - 2, rh - 2);
-      });
-    }
-    
-    // Room outlines
-    ctx.strokeStyle = '#E5E5E5';
-    ctx.lineWidth = 1;
-    
-    rooms.forEach(room => {
-      const rx = buildingX + buildingW * room.x;
-      const ry = buildingY + buildingH * room.y;
-      const rw = buildingW * room.w;
-      const rh = buildingH * room.h;
-      
-      ctx.strokeRect(rx, ry, rw, rh);
-      
-      ctx.fillStyle = '#999';
-      ctx.font = '500 11px -apple-system, BlinkMacSystemFont, "Inter", sans-serif';
-      ctx.textAlign = 'center';
-      ctx.fillText(room.name, rx + rw / 2, ry + rh / 2 + 4);
-    });
-    
-    // Walls with physics labels
-    const walls = [
-      { x1: 0.4, y1: 0, x2: 0.4, y2: 0.5, db: '12 dB', thick: 3 },
-      { x1: 0.75, y1: 0, x2: 0.75, y2: 1, db: '45 dB', thick: 4 },
-      { x1: 0, y1: 0.5, x2: 0.75, y2: 0.5, db: '3 dB', thick: 2 },
-    ];
-    
-    walls.forEach(wall => {
-      const x1 = buildingX + buildingW * wall.x1;
-      const y1 = buildingY + buildingH * wall.y1;
-      const x2 = buildingX + buildingW * wall.x2;
-      const y2 = buildingY + buildingH * wall.y2;
-      
-      ctx.strokeStyle = showPhysics ? '#666' : '#CCC';
-      ctx.lineWidth = wall.thick;
-      ctx.beginPath();
-      ctx.moveTo(x1, y1);
-      ctx.lineTo(x2, y2);
-      ctx.stroke();
-      
-      if (showPhysics) {
-        const midX = (x1 + x2) / 2;
-        const midY = (y1 + y2) / 2;
-        const isVertical = Math.abs(x1 - x2) < 1;
-        
-        ctx.save();
-        if (isVertical) {
-          ctx.translate(midX + 16, midY);
-          ctx.rotate(-Math.PI / 2);
-        } else {
-          ctx.translate(midX, midY - 12);
-        }
-        
-        ctx.fillStyle = '#FFF';
-        ctx.fillRect(-20, -9, 40, 18);
-        ctx.strokeStyle = '#E5E5E5';
-        ctx.lineWidth = 1;
-        ctx.strokeRect(-20, -9, 40, 18);
-        ctx.fillStyle = '#EF4444';
-        ctx.font = '600 10px -apple-system, BlinkMacSystemFont, "Inter", sans-serif';
-        ctx.textAlign = 'center';
-        ctx.fillText(wall.db, 0, 4);
-        ctx.restore();
-      }
-    });
-    
-    // Building border
-    ctx.strokeStyle = '#333';
-    ctx.lineWidth = 2;
-    ctx.strokeRect(buildingX, buildingY, buildingW, buildingH);
-    
-    // Signal source indicator
-    if (showPhysics) {
-      const signalX = buildingX + buildingW * 0.15;
-      const signalY = buildingY + buildingH * 0.25;
-      
-      ctx.beginPath();
-      ctx.arc(signalX, signalY, 6, 0, Math.PI * 2);
-      ctx.fillStyle = '#3B82F6';
-      ctx.fill();
-      
-      // Legend
-      ctx.fillStyle = '#666';
-      ctx.font = '500 10px -apple-system, BlinkMacSystemFont, "Inter", sans-serif';
-      ctx.textAlign = 'left';
-      ctx.fillText('Signal strength:', padding, height - 12);
-      
-      const gradW = 60;
-      const grad = ctx.createLinearGradient(padding + 80, 0, padding + 80 + gradW, 0);
-      grad.addColorStop(0, '#22C55E');
-      grad.addColorStop(1, '#EF4444');
-      ctx.fillStyle = grad;
-      ctx.fillRect(padding + 80, height - 20, gradW, 10);
-    }
-    
-  }, [showPhysics]);
-  
-  return (
-    <canvas 
-      ref={canvasRef} 
-      style={{ width: '100%', height: '280px', borderRadius: '8px', border: '1px solid #E5E5E5' }}
-    />
-  );
-}
-
-// ============================================================================
 // EMAIL CAPTURE
 // ============================================================================
 function EmailCapture({ dark = false }) {
@@ -259,7 +98,6 @@ function EmailCapture({ dark = false }) {
 // MAIN APP
 // ============================================================================
 export default function PhysFormSite() {
-  const [showPhysics, setShowPhysics] = useState(false);
   const [mobileNavOpen, setMobileNavOpen] = useState(false);
   
   return (
@@ -1223,72 +1061,20 @@ export default function PhysFormSite() {
         </div>
       </div>
 
-      {/* HERO */}
-      <section className="hero">
-        <div className="hero-content">
-          <span className="hero-eyebrow">Physics infrastructure for spatial AI</span>
-          <h1 className="hero-title">Train robots that understand buildings.</h1>
-          <p className="hero-desc">
-            We encode RF propagation, thermal transfer, acoustic behavior, and surface friction into synthetic training environments—11 physics channels derived from engineering standards. Better simulation priors for faster sim-to-real transfer.
-          </p>
-          <EmailCapture />
-          
-          <div className="hero-platforms">
-            <p className="hero-platforms-label">Works with your stack</p>
-            <div className="platform-badges">
-              {platforms.map(p => (
-                <span key={p.name} className="platform-badge">{p.name}</span>
-              ))}
-            </div>
+      {/* HERO - THE PHYSICS REVEAL */}
+      <PhysicsReveal />
+      
+      {/* QUICK PITCH */}
+      <section className="section section-sm">
+        <div style={{ maxWidth: '800px', margin: '0 auto', textAlign: 'center' }}>
+          <p className="hero-platforms-label">Works with your stack</p>
+          <div className="platform-badges" style={{ justifyContent: 'center' }}>
+            {platforms.map(p => (
+              <span key={p.name} className="platform-badge">{p.name}</span>
+            ))}
           </div>
-        </div>
-      </section>
-
-      {/* THE PROBLEM */}
-      <section className="section section-gray">
-        <div className="problem-header">
-          <h2>Spatial AI works outdoors. Indoors, it fails.</h2>
-          <p>
-            Self-driving cars have GPS and clear sightlines. Indoor systems don't. They face walls that block signals, floors with varying traction, materials that conduct heat differently, and zones with acoustic constraints. Most simulations ignore this entirely.
-          </p>
-        </div>
-        
-        <div className="problem-grid">
-          <div className="diagram-wrapper">
-            <BuildingDiagram showPhysics={showPhysics} />
-            <div className="toggle-row">
-              <button 
-                className={`toggle-btn ${!showPhysics ? 'active' : ''}`}
-                onClick={() => setShowPhysics(false)}
-              >
-                Geometry Only
-              </button>
-              <button 
-                className={`toggle-btn ${showPhysics ? 'active' : ''}`}
-                onClick={() => setShowPhysics(true)}
-              >
-                With Physics
-              </button>
-            </div>
-          </div>
-          
-          <div className="explanation">
-            <h3>{showPhysics ? "Now your AI sees what's really there." : "This is what most simulations see."}</h3>
-            <p>
-              {showPhysics 
-                ? "RF signal strength mapped per room. Wall attenuation labeled in decibels. Dead zones visible before you deploy."
-                : "Walls, doors, rooms. Geometry tells you where obstacles are—but nothing about what those materials do to signals, heat, or sound."
-              }
-            </p>
-            
-            {showPhysics && (
-              <div className="code-block">
-                <div><span className="key">concrete_wall:</span> rf_loss=11.9dB, R=2.5</div>
-                <div><span className="key">steel_frame:</span> rf_loss=45.0dB, R=0.3</div>
-                <div><span className="key">vinyl_floor:</span> friction=0.45, acoustic=0.02</div>
-                <div><span className="key">carpet_tile:</span> friction=0.65, acoustic=0.35</div>
-              </div>
-            )}
+          <div style={{ marginTop: '40px' }}>
+            <EmailCapture />
           </div>
         </div>
       </section>
