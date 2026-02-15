@@ -3,10 +3,10 @@ import React from 'react';
 const Validation = () => {
   const validationPoints = [
     {
-      title: "DAAG Framework",
-      description: "Deterministic Architecturally-Aware Generation ensures every building is reproducible, validated, and architecturally correct.",
-      stat: "99.3%",
-      statLabel: "validation accuracy"
+      title: "Encoder Accuracy",
+      description: "Neural encoder predictions correlate r=0.74 with ground truth RF physics simulations. Statistically significant (p≈0) across 10 diverse buildings.",
+      stat: "r=0.74",
+      statLabel: "correlation"
     },
     {
       title: "Building-Level Splits",
@@ -20,6 +20,14 @@ const Validation = () => {
       stat: "Blind",
       statLabel: "test protocol"
     }
+  ];
+
+  const buildingTypeAccuracy = [
+    { type: "Office", correlation: 0.88, color: "cyan" },
+    { type: "School", correlation: 0.85, color: "cyan" },
+    { type: "Restaurant", correlation: 0.76, color: "emerald" },
+    { type: "Residential", correlation: 0.70, color: "emerald" },
+    { type: "Retail", correlation: 0.52, color: "orange" }
   ];
 
   return (
@@ -39,8 +47,8 @@ const Validation = () => {
         </div>
 
         {/* Validation Cards */}
-        <div className="grid md:grid-cols-3 gap-6 mb-20">
-          {validationPoints.map((point, index) => (
+        <div className="grid md:grid-cols-3 gap-6 mb-12">
+          {validationPoints.map((point, _index) => (
             <div key={point.title} className="glass rounded-2xl p-8 card-hover relative group">
               {/* Glow on hover */}
               <div className="absolute inset-0 rounded-2xl bg-gradient-to-br from-cyan-500/5 to-transparent opacity-0 group-hover:opacity-100 transition-opacity" />
@@ -56,6 +64,29 @@ const Validation = () => {
               </div>
             </div>
           ))}
+        </div>
+
+        {/* Building Type Breakdown */}
+        <div className="glass rounded-2xl p-8 md:p-10 mb-20">
+          <h3 className="text-xl font-semibold mb-2 text-center">Encoder Accuracy by Building Type</h3>
+          <p className="text-white/50 text-sm text-center mb-8">Correlation with ground truth RF physics (10 buildings tested)</p>
+          
+          <div className="grid grid-cols-2 md:grid-cols-5 gap-4">
+            {buildingTypeAccuracy.map((building) => (
+              <div key={building.type} className="text-center p-4 rounded-xl bg-white/5">
+                <div className={`text-3xl font-bold mb-1 ${
+                  building.color === 'cyan' ? 'text-cyan-400' :
+                  building.color === 'emerald' ? 'text-emerald-400' :
+                  'text-orange-400'
+                } stat-value`}>
+                  {(building.correlation * 100).toFixed(0)}%
+                </div>
+                <div className="text-sm text-white/50">{building.type}</div>
+              </div>
+            ))}
+          </div>
+          
+          <p className="text-center text-white/40 text-xs mt-6">All correlations statistically significant (p ≈ 0)</p>
         </div>
 
         {/* Methodology Note */}

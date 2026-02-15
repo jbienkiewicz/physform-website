@@ -83,7 +83,7 @@ const Results = () => {
 
         {/* Four Domains Grid */}
         <div className="grid md:grid-cols-2 gap-6 mb-16">
-          {domains.map((domain, index) => (
+          {domains.map((domain, _index) => (
             <div 
               key={domain.name}
               className="glass rounded-2xl p-8 card-hover stat-card group"
@@ -108,6 +108,30 @@ const Results = () => {
               <p className="text-white/50">{domain.description}</p>
             </div>
           ))}
+        </div>
+
+        {/* Validation Chain */}
+        <div className="glass rounded-2xl p-8 md:p-10 mb-8">
+          <h3 className="text-xl font-semibold mb-6 text-center">The Validation Chain</h3>
+          <div className="flex flex-col md:flex-row items-center justify-center gap-4 md:gap-6">
+            <div className="glass rounded-xl px-6 py-4 text-center">
+              <div className="text-2xl font-bold text-emerald-400 stat-value">r = 0.74</div>
+              <div className="text-sm text-white/50 mt-1">Encoder → Physics</div>
+            </div>
+            <div className="text-white/30 text-2xl">→</div>
+            <div className="glass rounded-xl px-6 py-4 text-center">
+              <div className="text-2xl font-bold text-cyan-400 stat-value">+40%</div>
+              <div className="text-sm text-white/50 mt-1">Physics → Robots</div>
+            </div>
+            <div className="text-white/30 text-2xl">→</div>
+            <div className="glass rounded-xl px-6 py-4 text-center bg-gradient-to-br from-cyan-500/10 to-emerald-500/10">
+              <div className="text-2xl font-bold gradient-text stat-value">✓</div>
+              <div className="text-sm text-white/50 mt-1">Encoder → Robots</div>
+            </div>
+          </div>
+          <p className="text-center text-white/40 text-sm mt-6">
+            Our encoder predicts physics accurately. Physics improves robot navigation. Therefore, our encoder helps robots.
+          </p>
         </div>
 
         {/* Validation Note */}
