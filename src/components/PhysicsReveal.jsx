@@ -369,11 +369,10 @@ function VolumetricRFField({ showPhysics, encoderProgress, physicsChannel }) {
     const col = new Float32Array(particleCount * 3);
     
     const offset = { x: -BUILDING.width / 2, z: -BUILDING.depth / 2 };
-    const source = {
-      x: WIFI_SOURCE.x + offset.x,
-      y: WIFI_SOURCE.y,
-      z: WIFI_SOURCE.z + offset.z,
-    };
+    // Source position for future distance-based calculations
+    const _sourceX = WIFI_SOURCE.x + offset.x;
+    const _sourceZ = WIFI_SOURCE.z + offset.z;
+    void _sourceX; void _sourceZ; // Mark as intentionally unused for now
     
     // Color based on physics channel
     const channelColors = {

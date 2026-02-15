@@ -404,13 +404,12 @@ function PhysicsField({ physicsType, time, opacity = 0.7 }) {
     }
   }, [physicsType, time]);
   
-  const colorMaps = {
-    rf: { low: new THREE.Color(0xff2222), mid: new THREE.Color(0xffaa00), high: new THREE.Color(0x00ff88) },
-    thermal: { low: new THREE.Color(0x0044aa), mid: new THREE.Color(0xff6600), high: new THREE.Color(0xff2200) },
-    acoustic: { low: new THREE.Color(0x110033), mid: new THREE.Color(0x6633ff), high: new THREE.Color(0x00ffaa) },
-  };
-  
   const instances = useMemo(() => {
+    const colorMaps = {
+      rf: { low: new THREE.Color(0xff2222), mid: new THREE.Color(0xffaa00), high: new THREE.Color(0x00ff88) },
+      thermal: { low: new THREE.Color(0x0044aa), mid: new THREE.Color(0xff6600), high: new THREE.Color(0xff2200) },
+      acoustic: { low: new THREE.Color(0x110033), mid: new THREE.Color(0x6633ff), high: new THREE.Color(0x00ffaa) },
+    };
     const colorMap = colorMaps[physicsType];
     const positions = [];
     const colors = [];
@@ -760,7 +759,7 @@ function ControlPanel({
         
         {/* Right: Physics type selector */}
         <div className="bg-black/70 backdrop-blur-xl rounded-xl p-2 flex gap-1 pointer-events-auto border border-white/10">
-          {physicsOptions.map(({ id, label, icon: Icon, color }) => (
+          {physicsOptions.map(({ id, label, icon: _Icon, color }) => (
             <button
               key={id}
               onClick={() => setPhysicsType(id)}
