@@ -1,673 +1,1300 @@
-import React, { useRef, useEffect, useState, useCallback } from 'react';
+import React, { useRef, useMemo, useState, useCallback, Suspense } from 'react';
+import { Canvas, useFrame } from '@react-three/fiber';
+import { OrbitControls, Text, Float, RoundedBox, Line, Html } from '@react-three/drei';
+import { EffectComposer, Bloom, Vignette } from '@react-three/postprocessing';
+import * as THREE from 'three';
 
-/**
- * PhysicsReveal - The "Holy Shit" Demo
- * 
- * A single toggle reveals the invisible physics layer of a building.
- * Before: Clean minimal floor plan ("What your AI sees")
- * After: Physics fields appear - RF propagation, dead zones, dB values
- */
+// ============================================================================
+// CONSTANTS & CONFIGURATION
+// ============================================================================
 
-// Room definitions with physics properties
+const NVIDIA_GREEN = '#76B900';
+const ENCODER_BLUE = '#00D4FF';
+const RF_BLUE = '#3B82F6';
+const THERMAL_ORANGE = '#F97316';
+const ACOUSTIC_PURPLE = '#A855F7';
+const DEAD_ZONE_RED = '#EF4444';
+
+// Building layout - realistic office floor
+const BUILDING = {
+  width: 12,
+  depth: 10,
+  height: 3,
+  wallHeight: 2.5,
+  wallThickness: 0.15,
+};
+
+// Room definitions
 const ROOMS = [
-  { id: 'office-a', x: 0, y: 0, w: 0.32, h: 0.45, name: 'Office A', signal: 0.95, temp: 72, acoustic: 0.15 },
-  { id: 'office-b', x: 0.32, y: 0, w: 0.28, h: 0.45, name: 'Office B', signal: 0.65, temp: 71, acoustic: 0.12 },
-  { id: 'core', x: 0.60, y: 0, w: 0.18, h: 0.55, name: 'Core', signal: 0.08, temp: 68, acoustic: 0.05, isCore: true },
-  { id: 'server', x: 0.78, y: 0, w: 0.22, h: 0.40, name: 'Server', signal: 0.12, temp: 85, acoustic: 0.02 },
-  { id: 'conference', x: 0, y: 0.45, w: 0.40, h: 0.35, name: 'Conference', signal: 0.55, temp: 70, acoustic: 0.45 },
-  { id: 'lobby', x: 0.40, y: 0.45, w: 0.20, h: 0.55, name: 'Lobby', signal: 0.40, temp: 69, acoustic: 0.08 },
-  { id: 'break', x: 0.78, y: 0.40, w: 0.22, h: 0.35, name: 'Break Room', signal: 0.18, temp: 73, acoustic: 0.35 },
-  { id: 'hallway', x: 0, y: 0.80, w: 0.78, h: 0.20, name: 'Hallway', signal: 0.35, temp: 70, acoustic: 0.06 },
-  { id: 'storage', x: 0.78, y: 0.75, w: 0.22, h: 0.25, name: 'Storage', signal: 0.05, temp: 65, acoustic: 0.02 },
+  { id: 'lobby', x: 0, z: 0, w: 4, d: 4, name: 'Lobby', material: 'glass', dbLoss: 8 },
+  { id: 'office-a', x: 4.5, z: 0, w: 3.5, d: 4, name: 'Office A', material: 'drywall', dbLoss: 12 },
+  { id: 'core', x: 8.5, z: 0, w: 3, d: 4, name: 'Core', material: 'concrete', dbLoss: 45, isCore: true },
+  { id: 'conference', x: 0, z: 4.5, w: 5, d: 3.5, name: 'Conference', material: 'glass', dbLoss: 8 },
+  { id: 'server', x: 5.5, z: 4.5, w: 3, d: 3.5, name: 'Server Room', material: 'steel', dbLoss: 52 },
+  { id: 'break', x: 9, z: 4.5, w: 2.5, d: 3.5, name: 'Break Room', material: 'drywall', dbLoss: 12 },
+  { id: 'hallway', x: 0, z: 8.5, w: 11.5, d: 1.5, name: 'Hallway', material: 'open', dbLoss: 0 },
 ];
 
-// Wall definitions with physics (dB attenuation)
-const WALLS = [
-  // Vertical walls
-  { x1: 0.32, y1: 0, x2: 0.32, y2: 0.45, db: 12, material: 'Drywall', thick: 2 },
-  { x1: 0.60, y1: 0, x2: 0.60, y2: 0.55, db: 45, material: 'Concrete Core', thick: 5, isCore: true },
-  { x1: 0.78, y1: 0, x2: 0.78, y2: 1.0, db: 38, material: 'CMU Block', thick: 4 },
-  { x1: 0.40, y1: 0.45, x2: 0.40, y2: 1.0, db: 8, material: 'Glass', thick: 1 },
-  
-  // Horizontal walls  
-  { x1: 0, y1: 0.45, x2: 0.60, y2: 0.45, db: 12, material: 'Drywall', thick: 2 },
-  { x1: 0.60, y1: 0.55, x2: 0.78, y2: 0.55, db: 12, material: 'Drywall', thick: 2 },
-  { x1: 0, y1: 0.80, x2: 0.40, y2: 0.80, db: 6, material: 'Partition', thick: 1 },
-  { x1: 0.78, y1: 0.40, x2: 1.0, y2: 0.40, db: 12, material: 'Drywall', thick: 2 },
-  { x1: 0.78, y1: 0.75, x2: 1.0, y2: 0.75, db: 12, material: 'Drywall', thick: 2 },
-];
-
-// Signal source (WiFi AP) location
-const SIGNAL_SOURCE = { x: 0.15, y: 0.20 };
-
-// Dead zones that pulse
-const DEAD_ZONES = [
-  { x: 0.65, y: 0.25, w: 0.10, h: 0.25, dbm: -92, label: 'Dead Zone' },
-  { x: 0.82, y: 0.08, w: 0.15, h: 0.28, dbm: -88, label: 'Weak Signal' },
-  { x: 0.82, y: 0.78, w: 0.15, h: 0.18, dbm: -95, label: 'No Coverage' },
-];
-
-// Color helpers
-const signalToColor = (signal, alpha = 1) => {
-  // Green (good) to Red (bad)
-  const r = Math.floor(239 * (1 - signal) + 34 * signal);
-  const g = Math.floor(68 * (1 - signal) + 197 * signal);
-  const b = Math.floor(68 * (1 - signal) + 94 * signal);
-  return `rgba(${r}, ${g}, ${b}, ${alpha})`;
+// Material properties (standards-based)
+const MATERIALS = {
+  glass: { color: '#1E3A5F', opacity: 0.3, dbLoss: 8, thermal: 0.95, label: 'Glass • ITU-R P.2040' },
+  drywall: { color: '#2D3748', opacity: 0.7, dbLoss: 12, thermal: 0.32, label: 'Drywall • ASHRAE 90.1' },
+  concrete: { color: '#1A1A2E', opacity: 0.95, dbLoss: 45, thermal: 1.7, label: 'Concrete Core • 45 dB/m' },
+  steel: { color: '#0F0F1A', opacity: 0.98, dbLoss: 52, thermal: 50, label: 'Steel Panel • 52 dB/m' },
+  open: { color: '#000000', opacity: 0, dbLoss: 0, thermal: 0, label: '' },
 };
 
-const dbToColor = (db) => {
-  if (db >= 40) return '#EF4444'; // Red - severe
-  if (db >= 20) return '#F97316'; // Orange - significant
-  if (db >= 10) return '#EAB308'; // Yellow - moderate
-  return '#22C55E'; // Green - low
-};
+// WiFi source location
+const WIFI_SOURCE = { x: 2, y: 1.5, z: 2 };
 
-export default function PhysicsReveal() {
-  const canvasRef = useRef(null);
-  const animationRef = useRef(null);
-  const [showPhysics, setShowPhysics] = useState(false);
-  const [revealProgress, setRevealProgress] = useState(0);
-  const [wavePhase, setWavePhase] = useState(0);
-  // Removed unused hoveredWall state - can add interactivity later
-  const [canvasSize, setCanvasSize] = useState({ width: 800, height: 500 });
+// ============================================================================
+// OMNIVERSE GRID FLOOR
+// ============================================================================
+
+function OmniverseGrid({ size = 20 }) {
+  const gridRef = useRef();
   
-  // Smooth reveal animation
-  useEffect(() => {
-    const targetProgress = showPhysics ? 1 : 0;
-    const duration = 800; // ms
-    const startTime = Date.now();
-    const startProgressValue = revealProgress;
-    
-    const animate = () => {
-      const elapsed = Date.now() - startTime;
-      const t = Math.min(elapsed / duration, 1);
-      // Ease out cubic
-      const eased = 1 - Math.pow(1 - t, 3);
-      const newProgress = startProgressValue + (targetProgress - startProgressValue) * eased;
-      
-      setRevealProgress(newProgress);
-      
-      if (t < 1) {
-        animationRef.current = requestAnimationFrame(animate);
-      }
-    };
-    
-    animationRef.current = requestAnimationFrame(animate);
-    return () => cancelAnimationFrame(animationRef.current);
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [showPhysics]);
-  
-  // Wave animation
-  useEffect(() => {
-    if (!showPhysics && revealProgress === 0) return;
-    
-    let frame;
-    const animateWaves = () => {
-      setWavePhase(p => (p + 0.03) % (Math.PI * 2));
-      frame = requestAnimationFrame(animateWaves);
-    };
-    frame = requestAnimationFrame(animateWaves);
-    return () => cancelAnimationFrame(frame);
-  }, [showPhysics, revealProgress]);
-  
-  // Resize handler
-  useEffect(() => {
-    const handleResize = () => {
-      if (canvasRef.current) {
-        const rect = canvasRef.current.parentElement.getBoundingClientRect();
-        setCanvasSize({ 
-          width: Math.min(rect.width, 900), 
-          height: Math.min(rect.width * 0.6, 540) 
-        });
-      }
-    };
-    handleResize();
-    window.addEventListener('resize', handleResize);
-    return () => window.removeEventListener('resize', handleResize);
-  }, []);
-  
-  // Main render
-  useEffect(() => {
-    const canvas = canvasRef.current;
-    if (!canvas) return;
-    
-    const ctx = canvas.getContext('2d');
-    const dpr = window.devicePixelRatio || 1;
-    
-    canvas.width = canvasSize.width * dpr;
-    canvas.height = canvasSize.height * dpr;
-    ctx.scale(dpr, dpr);
-    
-    const width = canvasSize.width;
-    const height = canvasSize.height;
-    const padding = 40;
-    const buildingX = padding;
-    const buildingY = padding;
-    const buildingW = width - padding * 2;
-    const buildingH = height - padding * 2;
-    
-    // Clear
-    ctx.fillStyle = '#FAFAFA';
-    ctx.fillRect(0, 0, width, height);
-    
-    // Draw signal heatmap (physics layer)
-    if (revealProgress > 0) {
-      const alpha = revealProgress * 0.2;
-      
-      ROOMS.forEach(room => {
-        const rx = buildingX + buildingW * room.x;
-        const ry = buildingY + buildingH * room.y;
-        const rw = buildingW * room.w;
-        const rh = buildingH * room.h;
-        
-        // Signal gradient fill
-        const gradient = ctx.createRadialGradient(
-          rx + rw * 0.5, ry + rh * 0.5, 0,
-          rx + rw * 0.5, ry + rh * 0.5, Math.max(rw, rh)
-        );
-        gradient.addColorStop(0, signalToColor(room.signal, alpha * 1.5));
-        gradient.addColorStop(1, signalToColor(room.signal, alpha * 0.5));
-        
-        ctx.fillStyle = gradient;
-        ctx.fillRect(rx + 1, ry + 1, rw - 2, rh - 2);
-      });
+  useFrame(({ clock }) => {
+    if (gridRef.current) {
+      // Subtle pulse animation
+      gridRef.current.material.opacity = 0.15 + Math.sin(clock.elapsedTime * 0.5) * 0.02;
     }
-    
-    // Draw RF wave rings from source
-    if (revealProgress > 0.3) {
-      const waveAlpha = (revealProgress - 0.3) / 0.7;
-      const sourceX = buildingX + buildingW * SIGNAL_SOURCE.x;
-      const sourceY = buildingY + buildingH * SIGNAL_SOURCE.y;
+  });
+  
+  return (
+    <group position={[0, -0.01, 0]}>
+      {/* Main grid */}
+      <gridHelper 
+        ref={gridRef}
+        args={[size, size * 4, '#1a1a3a', '#0a0a1a']} 
+      />
+      {/* Subtle ground plane */}
+      <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, -0.02, 0]}>
+        <planeGeometry args={[size, size]} />
+        <meshBasicMaterial 
+          color="#050510" 
+          transparent 
+          opacity={0.9}
+        />
+      </mesh>
+    </group>
+  );
+}
+
+// ============================================================================
+// 3D BUILDING STRUCTURE
+// ============================================================================
+
+function Wall({ start, end, height, thickness, material, dbLoss, showPhysics, encoderProgress }) {
+  const matProps = MATERIALS[material] || MATERIALS.drywall;
+  const midX = (start[0] + end[0]) / 2;
+  const midZ = (start[1] + end[1]) / 2;
+  const length = Math.sqrt(
+    Math.pow(end[0] - start[0], 2) + Math.pow(end[1] - start[1], 2)
+  );
+  const angle = Math.atan2(end[1] - start[1], end[0] - start[0]);
+  
+  // Physics visualization intensity
+  const physicsAlpha = showPhysics ? Math.min(1, encoderProgress) : 0;
+  
+  // Wall glow color based on RF attenuation
+  const glowIntensity = (dbLoss / 52) * physicsAlpha;
+  const glowColor = dbLoss > 30 ? DEAD_ZONE_RED : dbLoss > 15 ? THERMAL_ORANGE : ENCODER_BLUE;
+  
+  return (
+    <group position={[midX, height / 2, midZ]} rotation={[0, -angle, 0]}>
+      {/* Main wall */}
+      <RoundedBox args={[length, height, thickness]} radius={0.02} smoothness={4}>
+        <meshStandardMaterial
+          color={matProps.color}
+          transparent
+          opacity={Math.max(0.3, matProps.opacity - physicsAlpha * 0.3)}
+          metalness={0.3}
+          roughness={0.7}
+        />
+      </RoundedBox>
       
-      // Pulsing waves
-      for (let i = 0; i < 6; i++) {
-        const baseRadius = 30 + i * 50;
-        const phaseOffset = (wavePhase + i * 0.5) % (Math.PI * 2);
-        const pulse = Math.sin(phaseOffset) * 0.3 + 0.7;
-        const radius = baseRadius * pulse;
-        const opacity = waveAlpha * (1 - i / 6) * 0.4 * pulse;
-        
-        ctx.beginPath();
-        ctx.arc(sourceX, sourceY, radius, 0, Math.PI * 2);
-        ctx.strokeStyle = `rgba(59, 130, 246, ${opacity})`;
-        ctx.lineWidth = 2;
-        ctx.stroke();
-      }
+      {/* Physics edge glow */}
+      {showPhysics && dbLoss > 0 && (
+        <mesh scale={[1.02, 1.02, 1.5]}>
+          <boxGeometry args={[length, height, thickness]} />
+          <meshBasicMaterial
+            color={glowColor}
+            transparent
+            opacity={glowIntensity * 0.4}
+            blending={THREE.AdditiveBlending}
+            depthWrite={false}
+          />
+        </mesh>
+      )}
       
-      // AP icon
-      ctx.beginPath();
-      ctx.arc(sourceX, sourceY, 8, 0, Math.PI * 2);
-      ctx.fillStyle = '#3B82F6';
-      ctx.fill();
-      ctx.strokeStyle = '#FFF';
-      ctx.lineWidth = 2;
-      ctx.stroke();
-      
-      // WiFi symbol
-      ctx.fillStyle = '#FFF';
-      ctx.font = 'bold 8px system-ui';
-      ctx.textAlign = 'center';
-      ctx.textBaseline = 'middle';
-      ctx.fillText('📶', sourceX, sourceY);
-    }
-    
-    // Draw dead zones with pulse
-    if (revealProgress > 0.5) {
-      const deadZoneAlpha = (revealProgress - 0.5) / 0.5;
-      const pulse = Math.sin(wavePhase * 2) * 0.15 + 0.85;
-      
-      DEAD_ZONES.forEach(zone => {
-        const zx = buildingX + buildingW * zone.x;
-        const zy = buildingY + buildingH * zone.y;
-        const zw = buildingW * zone.w;
-        const zh = buildingH * zone.h;
-        
-        // Pulsing red overlay
-        ctx.fillStyle = `rgba(239, 68, 68, ${deadZoneAlpha * 0.25 * pulse})`;
-        ctx.fillRect(zx, zy, zw, zh);
-        
-        // Danger stripes
-        ctx.save();
-        ctx.beginPath();
-        ctx.rect(zx, zy, zw, zh);
-        ctx.clip();
-        
-        ctx.strokeStyle = `rgba(239, 68, 68, ${deadZoneAlpha * 0.15})`;
-        ctx.lineWidth = 1;
-        for (let i = -zh; i < zw + zh; i += 8) {
-          ctx.beginPath();
-          ctx.moveTo(zx + i, zy);
-          ctx.lineTo(zx + i + zh, zy + zh);
-          ctx.stroke();
-        }
-        ctx.restore();
-        
-        // dBm label
-        if (deadZoneAlpha > 0.5) {
-          const labelAlpha = (deadZoneAlpha - 0.5) * 2;
-          ctx.fillStyle = `rgba(239, 68, 68, ${labelAlpha})`;
-          ctx.font = 'bold 11px system-ui';
-          ctx.textAlign = 'center';
-          ctx.textBaseline = 'middle';
-          ctx.fillText(`${zone.dbm} dBm`, zx + zw / 2, zy + zh / 2 - 6);
-          
-          ctx.font = '9px system-ui';
-          ctx.fillStyle = `rgba(127, 29, 29, ${labelAlpha * 0.8})`;
-          ctx.fillText('CONNECTION LOST', zx + zw / 2, zy + zh / 2 + 8);
-        }
-      });
-    }
-    
-    // Room outlines
-    ctx.strokeStyle = revealProgress > 0 ? `rgba(200, 200, 200, ${1 - revealProgress * 0.3})` : '#E5E5E5';
-    ctx.lineWidth = 1;
+      {/* dB label */}
+      {showPhysics && dbLoss > 0 && encoderProgress > 0.5 && (
+        <Html
+          position={[0, height / 2 + 0.3, 0]}
+          center
+          distanceFactor={15}
+          style={{
+            opacity: Math.min(1, (encoderProgress - 0.5) * 2),
+            transition: 'opacity 0.3s',
+          }}
+        >
+          <div style={{
+            background: 'rgba(0,0,0,0.85)',
+            border: `1px solid ${glowColor}`,
+            borderRadius: '4px',
+            padding: '3px 8px',
+            fontSize: '11px',
+            fontFamily: 'SF Mono, monospace',
+            color: glowColor,
+            whiteSpace: 'nowrap',
+            boxShadow: `0 0 10px ${glowColor}40`,
+          }}>
+            {dbLoss} dB
+          </div>
+        </Html>
+      )}
+    </group>
+  );
+}
+
+function BuildingFloor({ showPhysics, encoderProgress }) {
+  // Generate walls from room definitions
+  const walls = useMemo(() => {
+    const w = [];
+    const offset = { x: -BUILDING.width / 2, z: -BUILDING.depth / 2 };
     
     ROOMS.forEach(room => {
-      const rx = buildingX + buildingW * room.x;
-      const ry = buildingY + buildingH * room.y;
-      const rw = buildingW * room.w;
-      const rh = buildingH * room.h;
+      const rx = room.x + offset.x;
+      const rz = room.z + offset.z;
+      const rw = room.w;
+      const rd = room.d;
+      const mat = room.material;
+      const db = room.dbLoss;
       
-      ctx.strokeRect(rx, ry, rw, rh);
-      
-      // Room labels
-      ctx.fillStyle = revealProgress > 0.5 ? '#666' : '#999';
-      ctx.font = '500 10px system-ui';
-      ctx.textAlign = 'center';
-      ctx.textBaseline = 'middle';
-      ctx.fillText(room.name, rx + rw / 2, ry + rh / 2);
-      
-      // Signal strength indicator (when physics shown)
-      if (revealProgress > 0.7 && !room.isCore) {
-        const signalAlpha = (revealProgress - 0.7) / 0.3;
-        const signalText = room.signal > 0.5 ? 
-          `${Math.round(-30 - (1 - room.signal) * 50)} dBm` :
-          room.signal > 0.2 ? 'Weak' : 'No Signal';
-        
-        ctx.font = '500 8px system-ui';
-        ctx.fillStyle = signalToColor(room.signal, signalAlpha);
-        ctx.fillText(signalText, rx + rw / 2, ry + rh / 2 + 14);
+      // Only add walls for non-open rooms
+      if (mat !== 'open') {
+        // North wall
+        w.push({ start: [rx, rz], end: [rx + rw, rz], material: mat, dbLoss: db });
+        // East wall
+        w.push({ start: [rx + rw, rz], end: [rx + rw, rz + rd], material: mat, dbLoss: db });
+        // South wall  
+        w.push({ start: [rx, rz + rd], end: [rx + rw, rz + rd], material: mat, dbLoss: db });
+        // West wall
+        w.push({ start: [rx, rz], end: [rx, rz + rd], material: mat, dbLoss: db });
       }
     });
     
-    // Walls with physics labels
-    WALLS.forEach((wall) => {
-      const x1 = buildingX + buildingW * wall.x1;
-      const y1 = buildingY + buildingH * wall.y1;
-      const x2 = buildingX + buildingW * wall.x2;
-      const y2 = buildingY + buildingH * wall.y2;
-      
-      // Wall line
-      const wallColor = revealProgress > 0 ? 
-        `rgba(80, 80, 80, ${0.3 + revealProgress * 0.7})` : 
-        '#CCC';
-      ctx.strokeStyle = wall.isCore ? '#333' : wallColor;
-      ctx.lineWidth = wall.thick + (revealProgress * 1);
-      ctx.lineCap = 'round';
-      ctx.beginPath();
-      ctx.moveTo(x1, y1);
-      ctx.lineTo(x2, y2);
-      ctx.stroke();
-      
-      // dB labels on walls
-      if (revealProgress > 0.4) {
-        const labelAlpha = Math.min(1, (revealProgress - 0.4) / 0.3);
-        const midX = (x1 + x2) / 2;
-        const midY = (y1 + y2) / 2;
-        const isVertical = Math.abs(x1 - x2) < 1;
-        
-        ctx.save();
-        if (isVertical) {
-          ctx.translate(midX + 18, midY);
-          ctx.rotate(-Math.PI / 2);
-        } else {
-          ctx.translate(midX, midY - 14);
-        }
-        
-        // Label background
-        const labelWidth = wall.db >= 10 ? 52 : 42;
-        ctx.fillStyle = `rgba(255, 255, 255, ${labelAlpha * 0.95})`;
-        ctx.shadowColor = 'rgba(0,0,0,0.1)';
-        ctx.shadowBlur = 4;
-        ctx.beginPath();
-        ctx.roundRect(-labelWidth/2, -10, labelWidth, 20, 4);
-        ctx.fill();
-        ctx.shadowBlur = 0;
-        
-        // Label border
-        ctx.strokeStyle = `rgba(200, 200, 200, ${labelAlpha})`;
-        ctx.lineWidth = 1;
-        ctx.stroke();
-        
-        // dB value
-        ctx.fillStyle = dbToColor(wall.db);
-        ctx.globalAlpha = labelAlpha;
-        ctx.font = 'bold 10px system-ui';
-        ctx.textAlign = 'center';
-        ctx.textBaseline = 'middle';
-        ctx.fillText(`${wall.db} dB`, 0, 0);
-        ctx.globalAlpha = 1;
-        
-        ctx.restore();
-      }
-    });
-    
-    // Building border
-    ctx.strokeStyle = '#222';
-    ctx.lineWidth = 2.5;
-    ctx.strokeRect(buildingX, buildingY, buildingW, buildingH);
-    
-    // Legend (when physics shown)
-    if (revealProgress > 0.8) {
-      const legendAlpha = (revealProgress - 0.8) / 0.2;
-      const legendY = height - 20;
-      
-      ctx.globalAlpha = legendAlpha;
-      
-      // Signal gradient
-      ctx.fillStyle = '#666';
-      ctx.font = '500 10px system-ui';
-      ctx.textAlign = 'left';
-      ctx.fillText('Signal:', padding, legendY);
-      
-      const gradW = 80;
-      const grad = ctx.createLinearGradient(padding + 45, 0, padding + 45 + gradW, 0);
-      grad.addColorStop(0, '#22C55E');
-      grad.addColorStop(0.5, '#EAB308');
-      grad.addColorStop(1, '#EF4444');
-      ctx.fillStyle = grad;
-      ctx.beginPath();
-      ctx.roundRect(padding + 45, legendY - 6, gradW, 12, 3);
-      ctx.fill();
-      
-      ctx.fillStyle = '#999';
-      ctx.font = '9px system-ui';
-      ctx.fillText('-30 dBm', padding + 45, legendY + 16);
-      ctx.textAlign = 'right';
-      ctx.fillText('-90 dBm', padding + 45 + gradW, legendY + 16);
-      
-      // Attenuation key
-      ctx.textAlign = 'left';
-      ctx.fillStyle = '#666';
-      ctx.font = '500 10px system-ui';
-      ctx.fillText('Wall Attenuation:', padding + 160, legendY);
-      
-      const attenuations = [
-        { db: 45, label: 'High' },
-        { db: 12, label: 'Med' },
-        { db: 6, label: 'Low' },
-      ];
-      
-      let attX = padding + 270;
-      attenuations.forEach(att => {
-        ctx.fillStyle = dbToColor(att.db);
-        ctx.beginPath();
-        ctx.arc(attX, legendY, 5, 0, Math.PI * 2);
-        ctx.fill();
-        
-        ctx.fillStyle = '#666';
-        ctx.font = '9px system-ui';
-        ctx.fillText(`${att.db}dB`, attX + 10, legendY + 3);
-        attX += 50;
-      });
-      
-      ctx.globalAlpha = 1;
-    }
-    
-    // Corner label
-    ctx.fillStyle = '#999';
-    ctx.font = '500 11px system-ui';
-    ctx.textAlign = 'right';
-    ctx.fillText(
-      revealProgress > 0.5 ? 'What PhysForm reveals' : 'What your AI sees',
-      width - padding,
-      padding - 15
-    );
-    
-  }, [canvasSize, revealProgress, wavePhase]);
-  
-  const handleToggle = useCallback(() => {
-    setShowPhysics(p => !p);
+    return w;
   }, []);
   
   return (
-    <section className="physics-reveal-section">
+    <group>
+      {/* Floor plate with subtle extrusion */}
+      <RoundedBox 
+        args={[BUILDING.width + 0.5, 0.15, BUILDING.depth + 0.5]} 
+        radius={0.05}
+        position={[0, -0.075, 0]}
+      >
+        <meshStandardMaterial
+          color="#0a0a15"
+          metalness={0.5}
+          roughness={0.6}
+        />
+      </RoundedBox>
+      
+      {/* Floor grid lines (Omniverse style) */}
+      <gridHelper 
+        args={[BUILDING.width, 24, '#1a1a40', '#0f0f25']}
+        position={[0, 0.01, 0]}
+      />
+      
+      {/* Room labels */}
+      {ROOMS.map(room => {
+        const offset = { x: -BUILDING.width / 2, z: -BUILDING.depth / 2 };
+        const rx = room.x + offset.x + room.w / 2;
+        const rz = room.z + offset.z + room.d / 2;
+        
+        return (
+          <Text
+            key={room.id}
+            position={[rx, 0.02, rz]}
+            rotation={[-Math.PI / 2, 0, 0]}
+            fontSize={0.25}
+            color="#4a4a6a"
+            anchorX="center"
+            anchorY="middle"
+            font="/Inter-Medium.woff"
+          >
+            {room.name}
+          </Text>
+        );
+      })}
+      
+      {/* Walls */}
+      {walls.map((wall, i) => (
+        <Wall
+          key={i}
+          start={wall.start}
+          end={wall.end}
+          height={BUILDING.wallHeight}
+          thickness={BUILDING.wallThickness}
+          material={wall.material}
+          dbLoss={wall.dbLoss}
+          showPhysics={showPhysics}
+          encoderProgress={encoderProgress}
+        />
+      ))}
+      
+      {/* Building boundary frame */}
+      <Line
+        points={[
+          [-BUILDING.width/2 - 0.25, 0, -BUILDING.depth/2 - 0.25],
+          [BUILDING.width/2 + 0.25, 0, -BUILDING.depth/2 - 0.25],
+          [BUILDING.width/2 + 0.25, 0, BUILDING.depth/2 + 0.25],
+          [-BUILDING.width/2 - 0.25, 0, BUILDING.depth/2 + 0.25],
+          [-BUILDING.width/2 - 0.25, 0, -BUILDING.depth/2 - 0.25],
+        ]}
+        color="#3a3a5a"
+        lineWidth={2}
+      />
+    </group>
+  );
+}
+
+// ============================================================================
+// WIFI / RF SOURCE
+// ============================================================================
+
+function WifiSource({ position, showPhysics, encoderProgress }) {
+  const groupRef = useRef();
+  const ringsRef = useRef([]);
+  
+  useFrame(({ clock }) => {
+    if (!groupRef.current) return;
+    
+    // Pulse animation
+    const pulse = Math.sin(clock.elapsedTime * 3) * 0.1 + 1;
+    groupRef.current.scale.setScalar(pulse);
+    
+    // Ring animations
+    ringsRef.current.forEach((ring, i) => {
+      if (ring) {
+        const phase = (clock.elapsedTime * 1.5 + i * 0.4) % 2;
+        const scale = 0.5 + phase * 1.5;
+        const opacity = Math.max(0, 1 - phase * 0.6);
+        ring.scale.setScalar(scale);
+        ring.material.opacity = opacity * encoderProgress * 0.6;
+      }
+    });
+  });
+  
+  const offset = { x: -BUILDING.width / 2, z: -BUILDING.depth / 2 };
+  const pos = [position.x + offset.x, position.y, position.z + offset.z];
+  
+  return (
+    <group position={pos}>
+      {/* Core AP */}
+      <group ref={groupRef}>
+        <mesh>
+          <sphereGeometry args={[0.15, 16, 16]} />
+          <meshBasicMaterial color={RF_BLUE} />
+        </mesh>
+        <mesh scale={1.3}>
+          <sphereGeometry args={[0.15, 16, 16]} />
+          <meshBasicMaterial
+            color={RF_BLUE}
+            transparent
+            opacity={0.3}
+            blending={THREE.AdditiveBlending}
+          />
+        </mesh>
+      </group>
+      
+      {/* Expanding rings (when physics shown) */}
+      {showPhysics && [0, 1, 2, 3].map(i => (
+        <mesh
+          key={i}
+          ref={el => ringsRef.current[i] = el}
+          rotation={[Math.PI / 2, 0, 0]}
+        >
+          <ringGeometry args={[0.8, 0.9, 32]} />
+          <meshBasicMaterial
+            color={RF_BLUE}
+            transparent
+            opacity={0}
+            side={THREE.DoubleSide}
+            blending={THREE.AdditiveBlending}
+            depthWrite={false}
+          />
+        </mesh>
+      ))}
+      
+      {/* Label */}
+      <Html position={[0, 0.5, 0]} center distanceFactor={15}>
+        <div style={{
+          background: 'rgba(0,0,0,0.8)',
+          border: `1px solid ${RF_BLUE}`,
+          borderRadius: '4px',
+          padding: '2px 8px',
+          fontSize: '10px',
+          fontFamily: 'SF Mono, monospace',
+          color: RF_BLUE,
+          whiteSpace: 'nowrap',
+        }}>
+          WiFi AP • 2.4GHz
+        </div>
+      </Html>
+    </group>
+  );
+}
+
+// ============================================================================
+// VOLUMETRIC RF FIELD
+// ============================================================================
+
+// Seeded pseudo-random for deterministic particle positions
+function seededRandom(seed) {
+  const x = Math.sin(seed) * 10000;
+  return x - Math.floor(x);
+}
+
+function VolumetricRFField({ showPhysics, encoderProgress, physicsChannel }) {
+  const particlesRef = useRef();
+  const particleCount = 2000;
+  
+  // Generate particle positions based on RF propagation
+  const { positions, colors } = useMemo(() => {
+    const pos = new Float32Array(particleCount * 3);
+    const col = new Float32Array(particleCount * 3);
+    
+    const offset = { x: -BUILDING.width / 2, z: -BUILDING.depth / 2 };
+    const source = {
+      x: WIFI_SOURCE.x + offset.x,
+      y: WIFI_SOURCE.y,
+      z: WIFI_SOURCE.z + offset.z,
+    };
+    
+    // Color based on physics channel
+    const channelColors = {
+      rf: new THREE.Color(RF_BLUE),
+      thermal: new THREE.Color(THERMAL_ORANGE),
+      acoustic: new THREE.Color(ACOUSTIC_PURPLE),
+    };
+    const baseColor = channelColors[physicsChannel] || channelColors.rf;
+    const deadZoneColor = new THREE.Color(DEAD_ZONE_RED);
+    
+    for (let i = 0; i < particleCount; i++) {
+      // Deterministic position using seeded random
+      const x = (seededRandom(i * 3 + 1) - 0.5) * BUILDING.width;
+      const y = seededRandom(i * 3 + 2) * BUILDING.wallHeight;
+      const z = (seededRandom(i * 3 + 3) - 0.5) * BUILDING.depth;
+      
+      // Check if behind concrete core (simplified)
+      const behindCore = x > 2 && x < 5 && z < 0;
+      
+      pos[i * 3] = x;
+      pos[i * 3 + 1] = y;
+      pos[i * 3 + 2] = z;
+      
+      // Color interpolation based on signal strength
+      const color = behindCore ? deadZoneColor : baseColor;
+      col[i * 3] = color.r;
+      col[i * 3 + 1] = color.g;
+      col[i * 3 + 2] = color.b;
+    }
+    
+    return { positions: pos, colors: col };
+  }, [physicsChannel]);
+  
+  useFrame(({ clock }) => {
+    if (!particlesRef.current || !showPhysics) return;
+    
+    const positions = particlesRef.current.geometry.attributes.position.array;
+    const time = clock.elapsedTime;
+    
+    // Subtle floating animation
+    for (let i = 0; i < particleCount; i++) {
+      const y = positions[i * 3 + 1];
+      const baseY = (y % BUILDING.wallHeight);
+      positions[i * 3 + 1] = baseY + Math.sin(time + i * 0.1) * 0.02;
+    }
+    
+    particlesRef.current.geometry.attributes.position.needsUpdate = true;
+  });
+  
+  if (!showPhysics || encoderProgress < 0.3) return null;
+  
+  const alpha = Math.min(1, (encoderProgress - 0.3) / 0.7);
+  
+  return (
+    <points ref={particlesRef}>
+      <bufferGeometry>
+        <bufferAttribute
+          attach="attributes-position"
+          count={particleCount}
+          array={positions}
+          itemSize={3}
+        />
+        <bufferAttribute
+          attach="attributes-color"
+          count={particleCount}
+          array={colors}
+          itemSize={3}
+        />
+      </bufferGeometry>
+      <pointsMaterial
+        size={0.08}
+        vertexColors
+        transparent
+        opacity={alpha * 0.7}
+        blending={THREE.AdditiveBlending}
+        depthWrite={false}
+        sizeAttenuation
+      />
+    </points>
+  );
+}
+
+// ============================================================================
+// DEAD ZONE VISUALIZATION
+// ============================================================================
+
+function DeadZone({ position, size, showPhysics, encoderProgress }) {
+  const meshRef = useRef();
+  
+  useFrame(({ clock }) => {
+    if (!meshRef.current || !showPhysics) return;
+    
+    // Pulsing effect
+    const pulse = Math.sin(clock.elapsedTime * 2) * 0.1 + 0.9;
+    meshRef.current.material.opacity = encoderProgress * 0.3 * pulse;
+  });
+  
+  if (!showPhysics || encoderProgress < 0.5) return null;
+  
+  const offset = { x: -BUILDING.width / 2, z: -BUILDING.depth / 2 };
+  
+  return (
+    <group position={[position.x + offset.x, position.y, position.z + offset.z]}>
+      {/* Dead zone volume */}
+      <mesh ref={meshRef}>
+        <boxGeometry args={size} />
+        <meshBasicMaterial
+          color={DEAD_ZONE_RED}
+          transparent
+          opacity={0}
+          blending={THREE.AdditiveBlending}
+          depthWrite={false}
+        />
+      </mesh>
+      
+      {/* Danger stripes */}
+      <Line
+        points={[
+          [-size[0]/2, 0, -size[2]/2],
+          [size[0]/2, size[1], size[2]/2],
+        ]}
+        color={DEAD_ZONE_RED}
+        lineWidth={1}
+        transparent
+        opacity={encoderProgress * 0.5}
+      />
+      <Line
+        points={[
+          [size[0]/2, 0, -size[2]/2],
+          [-size[0]/2, size[1], size[2]/2],
+        ]}
+        color={DEAD_ZONE_RED}
+        lineWidth={1}
+        transparent
+        opacity={encoderProgress * 0.5}
+      />
+      
+      {/* Label */}
+      {encoderProgress > 0.7 && (
+        <Html position={[0, size[1] + 0.3, 0]} center distanceFactor={15}>
+          <div style={{
+            background: 'rgba(0,0,0,0.9)',
+            border: `1px solid ${DEAD_ZONE_RED}`,
+            borderRadius: '4px',
+            padding: '4px 10px',
+            fontSize: '11px',
+            fontFamily: 'SF Mono, monospace',
+            color: DEAD_ZONE_RED,
+            whiteSpace: 'nowrap',
+            textAlign: 'center',
+            boxShadow: `0 0 15px ${DEAD_ZONE_RED}60`,
+          }}>
+            <div style={{ fontWeight: 600 }}>-92 dBm</div>
+            <div style={{ fontSize: '9px', opacity: 0.8 }}>DEAD ZONE</div>
+          </div>
+        </Html>
+      )}
+    </group>
+  );
+}
+
+// ============================================================================
+// NEURAL NETWORK SCAN EFFECT
+// ============================================================================
+
+function EncoderScanEffect({ isProcessing, progress }) {
+  const planeRef = useRef();
+  
+  useFrame(() => {
+    if (!planeRef.current || !isProcessing) return;
+    
+    // Sweep the scan plane across the building
+    const z = -BUILDING.depth / 2 + progress * (BUILDING.depth + 1);
+    planeRef.current.position.z = z;
+    planeRef.current.material.opacity = 0.4 * Math.sin(progress * Math.PI);
+  });
+  
+  if (!isProcessing) return null;
+  
+  return (
+    <mesh ref={planeRef} rotation={[0, 0, 0]}>
+      <planeGeometry args={[BUILDING.width + 2, BUILDING.wallHeight + 1]} />
+      <meshBasicMaterial
+        color={ENCODER_BLUE}
+        transparent
+        opacity={0}
+        side={THREE.DoubleSide}
+        blending={THREE.AdditiveBlending}
+        depthWrite={false}
+      />
+    </mesh>
+  );
+}
+
+// ============================================================================
+// 3D SCENE
+// ============================================================================
+
+function Scene({ showPhysics, encoderProgress, isProcessing, physicsChannel }) {
+  return (
+    <>
+      {/* Camera controls */}
+      <OrbitControls
+        enableDamping
+        dampingFactor={0.05}
+        minDistance={10}
+        maxDistance={35}
+        maxPolarAngle={Math.PI / 2.2}
+        minPolarAngle={Math.PI / 6}
+        autoRotate={!showPhysics}
+        autoRotateSpeed={0.3}
+      />
+      
+      {/* Lighting */}
+      <ambientLight intensity={0.15} />
+      <directionalLight position={[10, 15, 5]} intensity={0.4} color="#6688aa" />
+      <pointLight position={[-5, 10, -5]} intensity={0.3} color="#4466aa" />
+      <pointLight position={[5, 5, 5]} intensity={0.2} color="#aa6644" />
+      
+      {/* Omniverse-style grid */}
+      <OmniverseGrid size={25} />
+      
+      {/* Building structure */}
+      <BuildingFloor 
+        showPhysics={showPhysics}
+        encoderProgress={encoderProgress}
+      />
+      
+      {/* WiFi source */}
+      <WifiSource 
+        position={WIFI_SOURCE}
+        showPhysics={showPhysics}
+        encoderProgress={encoderProgress}
+      />
+      
+      {/* Volumetric physics field */}
+      <VolumetricRFField
+        showPhysics={showPhysics}
+        encoderProgress={encoderProgress}
+        physicsChannel={physicsChannel}
+      />
+      
+      {/* Dead zones */}
+      <DeadZone
+        position={{ x: 9.5, y: BUILDING.wallHeight / 2, z: 2 }}
+        size={[2.5, BUILDING.wallHeight, 3]}
+        showPhysics={showPhysics}
+        encoderProgress={encoderProgress}
+      />
+      <DeadZone
+        position={{ x: 7, y: BUILDING.wallHeight / 2, z: 5.5 }}
+        size={[2, BUILDING.wallHeight, 2.5]}
+        showPhysics={showPhysics}
+        encoderProgress={encoderProgress}
+      />
+      
+      {/* Encoder scan effect */}
+      <EncoderScanEffect
+        isProcessing={isProcessing}
+        progress={encoderProgress}
+      />
+      
+      {/* Post-processing */}
+      <EffectComposer>
+        <Bloom
+          intensity={showPhysics ? 1.2 : 0.6}
+          luminanceThreshold={0.2}
+          luminanceSmoothing={0.9}
+          radius={0.8}
+        />
+        <Vignette darkness={0.6} offset={0.3} />
+      </EffectComposer>
+    </>
+  );
+}
+
+// ============================================================================
+// PIPELINE VISUAL
+// ============================================================================
+
+function PipelineVisual({ showPhysics, encoderProgress }) {
+  const steps = [
+    { 
+      icon: '🏢', 
+      label: 'Building Geometry',
+      sub: 'USD / BIM / CAD',
+      active: true,
+    },
+    { 
+      icon: '🧠', 
+      label: 'PhysForm Encoder',
+      sub: '3D UNet • r=0.74',
+      active: showPhysics && encoderProgress > 0.1,
+      highlight: showPhysics && encoderProgress > 0 && encoderProgress < 1,
+    },
+    { 
+      icon: '📊', 
+      label: '11 Physics Channels',
+      sub: 'RF • Thermal • Acoustic',
+      active: showPhysics && encoderProgress > 0.5,
+    },
+    { 
+      icon: '📦', 
+      label: 'USD Export',
+      sub: 'Physics-Labeled Scene',
+      active: showPhysics && encoderProgress > 0.8,
+    },
+    { 
+      icon: (
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none">
+          <path d="M12 2L2 7l10 5 10-5-10-5zM2 17l10 5 10-5M2 12l10 5 10-5" 
+                stroke={NVIDIA_GREEN} strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"/>
+        </svg>
+      ), 
+      label: 'Isaac Sim Ready',
+      sub: 'NVIDIA Omniverse',
+      active: showPhysics && encoderProgress === 1,
+      nvidia: true,
+    },
+  ];
+  
+  return (
+    <div style={{
+      display: 'flex',
+      alignItems: 'center',
+      justifyContent: 'center',
+      gap: '8px',
+      padding: '16px 24px',
+      background: 'rgba(0,0,0,0.6)',
+      backdropFilter: 'blur(12px)',
+      borderRadius: '12px',
+      border: '1px solid rgba(255,255,255,0.1)',
+      flexWrap: 'wrap',
+    }}>
+      {steps.map((step, i) => (
+        <React.Fragment key={i}>
+          <div style={{
+            display: 'flex',
+            flexDirection: 'column',
+            alignItems: 'center',
+            padding: '12px 16px',
+            borderRadius: '8px',
+            background: step.highlight ? 'rgba(0,212,255,0.15)' : 
+                        step.nvidia && step.active ? 'rgba(118,185,0,0.15)' : 
+                        step.active ? 'rgba(255,255,255,0.05)' : 'transparent',
+            border: step.highlight ? `1px solid ${ENCODER_BLUE}` :
+                   step.nvidia && step.active ? `1px solid ${NVIDIA_GREEN}` :
+                   '1px solid transparent',
+            opacity: step.active ? 1 : 0.4,
+            transition: 'all 0.4s ease',
+            boxShadow: step.highlight ? `0 0 20px ${ENCODER_BLUE}30` :
+                      step.nvidia && step.active ? `0 0 20px ${NVIDIA_GREEN}30` : 'none',
+            minWidth: '110px',
+          }}>
+            <div style={{ fontSize: '20px', marginBottom: '6px' }}>
+              {typeof step.icon === 'string' ? step.icon : step.icon}
+            </div>
+            <div style={{
+              fontSize: '12px',
+              fontWeight: 600,
+              color: step.nvidia && step.active ? NVIDIA_GREEN : 
+                    step.highlight ? ENCODER_BLUE : '#fff',
+              textAlign: 'center',
+              lineHeight: 1.2,
+            }}>
+              {step.label}
+            </div>
+            <div style={{
+              fontSize: '10px',
+              color: '#666',
+              marginTop: '4px',
+              textAlign: 'center',
+            }}>
+              {step.sub}
+            </div>
+          </div>
+          
+          {i < steps.length - 1 && (
+            <svg width="24" height="24" viewBox="0 0 24 24" style={{
+              opacity: steps[i + 1].active ? 0.6 : 0.2,
+              transition: 'opacity 0.4s ease',
+              flexShrink: 0,
+            }}>
+              <path 
+                d="M5 12h14M13 5l7 7-7 7" 
+                stroke={steps[i + 1].active && steps[i + 1].nvidia ? NVIDIA_GREEN : '#666'}
+                strokeWidth="2" 
+                strokeLinecap="round" 
+                strokeLinejoin="round"
+              />
+            </svg>
+          )}
+        </React.Fragment>
+      ))}
+    </div>
+  );
+}
+
+// ============================================================================
+// STATS BADGES
+// ============================================================================
+
+function StatsBadges({ showPhysics }) {
+  const stats = [
+    { value: 'r = 0.74', label: 'Encoder Accuracy', color: '#22C55E' },
+    { value: '11', label: 'Physics Channels', color: ENCODER_BLUE },
+    { value: '45+', label: 'Materials', color: THERMAL_ORANGE },
+    { value: '0.125m', label: 'Voxel Resolution', color: ACOUSTIC_PURPLE },
+  ];
+  
+  return (
+    <div style={{
+      display: 'flex',
+      gap: '12px',
+      flexWrap: 'wrap',
+      justifyContent: 'center',
+    }}>
+      {stats.map((stat, i) => (
+        <div key={i} style={{
+          padding: '10px 16px',
+          background: 'rgba(0,0,0,0.6)',
+          backdropFilter: 'blur(8px)',
+          borderRadius: '8px',
+          border: '1px solid rgba(255,255,255,0.1)',
+          opacity: showPhysics ? 1 : 0.5,
+          transform: showPhysics ? 'translateY(0)' : 'translateY(4px)',
+          transition: `all 0.4s ease ${i * 0.1}s`,
+          textAlign: 'center',
+        }}>
+          <div style={{
+            fontSize: '18px',
+            fontWeight: 700,
+            color: stat.color,
+            fontFamily: 'SF Mono, monospace',
+          }}>
+            {stat.value}
+          </div>
+          <div style={{
+            fontSize: '10px',
+            color: '#888',
+            marginTop: '2px',
+            textTransform: 'uppercase',
+            letterSpacing: '0.5px',
+          }}>
+            {stat.label}
+          </div>
+        </div>
+      ))}
+    </div>
+  );
+}
+
+// ============================================================================
+// STANDARDS BADGE
+// ============================================================================
+
+function StandardsBadge() {
+  return (
+    <div style={{
+      display: 'inline-flex',
+      alignItems: 'center',
+      gap: '8px',
+      padding: '8px 16px',
+      background: 'rgba(0,0,0,0.5)',
+      backdropFilter: 'blur(8px)',
+      borderRadius: '6px',
+      border: '1px solid rgba(255,255,255,0.1)',
+      fontSize: '11px',
+      color: '#888',
+      fontFamily: 'SF Mono, monospace',
+    }}>
+      <span style={{ color: '#666' }}>Standards:</span>
+      <span>ASHRAE 90.1</span>
+      <span style={{ color: '#444' }}>•</span>
+      <span>ITU-R P.2040</span>
+      <span style={{ color: '#444' }}>•</span>
+      <span>ASTM E413</span>
+    </div>
+  );
+}
+
+// ============================================================================
+// ISAAC SIM BADGE
+// ============================================================================
+
+function IsaacSimBadge({ active }) {
+  return (
+    <div style={{
+      display: 'inline-flex',
+      alignItems: 'center',
+      gap: '8px',
+      padding: '8px 16px',
+      background: active ? 'rgba(118,185,0,0.15)' : 'rgba(0,0,0,0.5)',
+      backdropFilter: 'blur(8px)',
+      borderRadius: '6px',
+      border: `1px solid ${active ? NVIDIA_GREEN : 'rgba(255,255,255,0.1)'}`,
+      transition: 'all 0.4s ease',
+      boxShadow: active ? `0 0 20px ${NVIDIA_GREEN}30` : 'none',
+    }}>
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none">
+        <path d="M12 2L2 7l10 5 10-5-10-5zM2 17l10 5 10-5M2 12l10 5 10-5" 
+              stroke={active ? NVIDIA_GREEN : '#666'} 
+              strokeWidth="2" 
+              strokeLinecap="round" 
+              strokeLinejoin="round"/>
+      </svg>
+      <span style={{
+        fontSize: '12px',
+        fontWeight: 600,
+        color: active ? NVIDIA_GREEN : '#666',
+      }}>
+        Isaac Sim Compatible
+      </span>
+    </div>
+  );
+}
+
+// ============================================================================
+// ENCODER STATUS
+// ============================================================================
+
+function EncoderStatus({ isProcessing, encoderProgress, channelCount }) {
+  let statusText = 'Geometry Only';
+  let statusColor = '#666';
+  
+  if (isProcessing && encoderProgress < 0.3) {
+    statusText = 'Encoder scanning...';
+    statusColor = ENCODER_BLUE;
+  } else if (isProcessing && encoderProgress < 0.7) {
+    statusText = 'Predicting physics...';
+    statusColor = ENCODER_BLUE;
+  } else if (isProcessing && encoderProgress < 1) {
+    statusText = 'Extracting channels...';
+    statusColor = ENCODER_BLUE;
+  } else if (encoderProgress === 1) {
+    statusText = `${channelCount} channels extracted`;
+    statusColor = '#22C55E';
+  }
+  
+  return (
+    <div style={{
+      display: 'flex',
+      alignItems: 'center',
+      gap: '10px',
+      padding: '10px 18px',
+      background: 'rgba(0,0,0,0.7)',
+      backdropFilter: 'blur(12px)',
+      borderRadius: '100px',
+      border: `1px solid ${isProcessing || encoderProgress === 1 ? statusColor : 'rgba(255,255,255,0.1)'}`,
+      transition: 'all 0.3s ease',
+      boxShadow: isProcessing ? `0 0 20px ${statusColor}30` : 'none',
+    }}>
+      {/* Spinning loader or check */}
+      {isProcessing && encoderProgress < 1 ? (
+        <div style={{
+          width: '16px',
+          height: '16px',
+          border: `2px solid ${statusColor}`,
+          borderTopColor: 'transparent',
+          borderRadius: '50%',
+          animation: 'spin 1s linear infinite',
+        }} />
+      ) : encoderProgress === 1 ? (
+        <svg width="16" height="16" viewBox="0 0 16 16" fill="none">
+          <path d="M3 8l4 4 6-8" stroke={statusColor} strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"/>
+        </svg>
+      ) : (
+        <div style={{
+          width: '8px',
+          height: '8px',
+          borderRadius: '50%',
+          background: '#444',
+        }} />
+      )}
+      
+      <span style={{
+        fontSize: '13px',
+        fontWeight: 500,
+        color: statusColor,
+        fontFamily: 'SF Mono, monospace',
+      }}>
+        {statusText}
+      </span>
+    </div>
+  );
+}
+
+// ============================================================================
+// PHYSICS CHANNEL SELECTOR
+// ============================================================================
+
+function ChannelSelector({ channel, setChannel, disabled }) {
+  const channels = [
+    { id: 'rf', label: 'RF Signal', icon: '📡', color: RF_BLUE },
+    { id: 'thermal', label: 'Thermal', icon: '🌡️', color: THERMAL_ORANGE },
+    { id: 'acoustic', label: 'Acoustic', icon: '🔊', color: ACOUSTIC_PURPLE },
+  ];
+  
+  return (
+    <div style={{
+      display: 'flex',
+      gap: '8px',
+      padding: '8px',
+      background: 'rgba(0,0,0,0.5)',
+      backdropFilter: 'blur(8px)',
+      borderRadius: '10px',
+      border: '1px solid rgba(255,255,255,0.1)',
+      opacity: disabled ? 0.5 : 1,
+      pointerEvents: disabled ? 'none' : 'auto',
+      transition: 'opacity 0.3s ease',
+    }}>
+      {channels.map(ch => (
+        <button
+          key={ch.id}
+          onClick={() => setChannel(ch.id)}
+          style={{
+            display: 'flex',
+            alignItems: 'center',
+            gap: '6px',
+            padding: '8px 14px',
+            background: channel === ch.id ? `${ch.color}20` : 'transparent',
+            border: channel === ch.id ? `1px solid ${ch.color}` : '1px solid transparent',
+            borderRadius: '6px',
+            cursor: 'pointer',
+            transition: 'all 0.2s ease',
+            color: channel === ch.id ? ch.color : '#888',
+            fontSize: '12px',
+            fontWeight: 500,
+            fontFamily: 'inherit',
+          }}
+        >
+          <span>{ch.icon}</span>
+          <span>{ch.label}</span>
+        </button>
+      ))}
+    </div>
+  );
+}
+
+// ============================================================================
+// MAIN COMPONENT
+// ============================================================================
+
+export default function PhysicsReveal() {
+  const [showPhysics, setShowPhysics] = useState(false);
+  const [encoderProgress, setEncoderProgress] = useState(0);
+  const [isProcessing, setIsProcessing] = useState(false);
+  const [physicsChannel, setPhysicsChannel] = useState('rf');
+  
+  // Handle toggle with encoder animation
+  const handleToggle = useCallback(() => {
+    if (!showPhysics) {
+      // Start encoder animation
+      setShowPhysics(true);
+      setIsProcessing(true);
+      setEncoderProgress(0);
+      
+      // Animate progress
+      let progress = 0;
+      const interval = setInterval(() => {
+        progress += 0.02;
+        setEncoderProgress(Math.min(1, progress));
+        
+        if (progress >= 1) {
+          clearInterval(interval);
+          setIsProcessing(false);
+        }
+      }, 30);
+    } else {
+      // Reset
+      setShowPhysics(false);
+      setEncoderProgress(0);
+      setIsProcessing(false);
+    }
+  }, [showPhysics]);
+  
+  return (
+    <section style={{
+      background: 'linear-gradient(180deg, #000000 0%, #0a0a15 50%, #050510 100%)',
+      minHeight: '100vh',
+      padding: '60px 24px 80px',
+      position: 'relative',
+      overflow: 'hidden',
+    }}>
+      {/* CSS for spinner animation */}
       <style>{`
-        .physics-reveal-section {
-          padding: 100px 24px 120px;
-          background: linear-gradient(180deg, #FFF 0%, #F8FAFC 100%);
-        }
-        
-        .physics-reveal-container {
-          max-width: 1100px;
-          margin: 0 auto;
-        }
-        
-        .physics-reveal-header {
-          text-align: center;
-          margin-bottom: 48px;
-        }
-        
-        .physics-reveal-header h2 {
-          font-size: clamp(36px, 5vw, 56px);
-          font-weight: 700;
-          letter-spacing: -2px;
-          line-height: 1.1;
-          color: #111;
-          margin-bottom: 16px;
-        }
-        
-        .physics-reveal-header p {
-          font-size: 18px;
-          color: #666;
-          max-width: 600px;
-          margin: 0 auto;
-          line-height: 1.6;
-        }
-        
-        .physics-reveal-demo {
-          background: #FFF;
-          border-radius: 16px;
-          box-shadow: 0 4px 24px rgba(0,0,0,0.06), 0 1px 2px rgba(0,0,0,0.04);
-          overflow: hidden;
-          border: 1px solid #E5E7EB;
-        }
-        
-        .physics-reveal-canvas-wrapper {
-          position: relative;
-          width: 100%;
-          display: flex;
-          justify-content: center;
-          padding: 24px;
-          background: #FAFAFA;
-        }
-        
-        .physics-reveal-canvas {
-          display: block;
-          border-radius: 8px;
-        }
-        
-        .physics-reveal-controls {
-          padding: 20px 24px;
-          display: flex;
-          align-items: center;
-          justify-content: center;
-          gap: 16px;
-          border-top: 1px solid #F0F0F0;
-          background: #FFF;
-        }
-        
-        .physics-reveal-toggle {
-          position: relative;
-          display: flex;
-          align-items: center;
-          gap: 12px;
-          padding: 12px 24px;
-          background: ${showPhysics ? 'linear-gradient(135deg, #3B82F6 0%, #2563EB 100%)' : '#111'};
-          color: #FFF;
-          border: none;
-          border-radius: 100px;
-          font-size: 15px;
-          font-weight: 600;
-          cursor: pointer;
-          transition: all 0.3s ease;
-          box-shadow: ${showPhysics ? '0 4px 16px rgba(59, 130, 246, 0.4)' : '0 4px 16px rgba(0,0,0,0.2)'};
-        }
-        
-        .physics-reveal-toggle:hover {
-          transform: translateY(-2px);
-          box-shadow: ${showPhysics ? '0 6px 20px rgba(59, 130, 246, 0.5)' : '0 6px 20px rgba(0,0,0,0.25)'};
-        }
-        
-        .physics-reveal-toggle-icon {
-          width: 20px;
-          height: 20px;
-          border-radius: 50%;
-          background: ${showPhysics ? 'rgba(255,255,255,0.25)' : 'rgba(255,255,255,0.15)'};
-          display: flex;
-          align-items: center;
-          justify-content: center;
-          font-size: 12px;
-        }
-        
-        .physics-reveal-stats {
-          padding: 24px;
-          display: grid;
-          grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
-          gap: 16px;
-          border-top: 1px solid #F0F0F0;
-          background: linear-gradient(180deg, #FAFAFA 0%, #FFF 100%);
-        }
-        
-        .physics-stat {
-          text-align: center;
-          padding: 16px;
-          background: #FFF;
-          border-radius: 12px;
-          border: 1px solid #E5E7EB;
-          opacity: ${showPhysics ? 1 : 0.5};
-          transform: ${showPhysics ? 'translateY(0)' : 'translateY(4px)'};
-          transition: all 0.4s ease;
-        }
-        
-        .physics-stat-value {
-          font-size: 24px;
-          font-weight: 700;
-          color: #111;
-          letter-spacing: -1px;
-        }
-        
-        .physics-stat-value.danger {
-          color: #EF4444;
-        }
-        
-        .physics-stat-value.good {
-          color: #22C55E;
-        }
-        
-        .physics-stat-label {
-          font-size: 12px;
-          color: #666;
-          margin-top: 4px;
-          text-transform: uppercase;
-          letter-spacing: 0.5px;
-        }
-        
-        .physics-reveal-footer {
-          text-align: center;
-          padding: 32px 24px;
-          background: #FFF;
-        }
-        
-        .physics-reveal-footer p {
-          font-size: 15px;
-          color: #666;
-          font-weight: 500;
-        }
-        
-        .physics-reveal-footer strong {
-          color: #111;
-        }
-        
-        @media (max-width: 768px) {
-          .physics-reveal-section {
-            padding: 60px 16px 80px;
-          }
-          
-          .physics-reveal-header h2 {
-            font-size: 32px;
-            letter-spacing: -1px;
-          }
-          
-          .physics-reveal-header p {
-            font-size: 16px;
-          }
-          
-          .physics-reveal-stats {
-            grid-template-columns: repeat(2, 1fr);
-          }
-          
-          .physics-stat-value {
-            font-size: 20px;
-          }
+        @keyframes spin {
+          to { transform: rotate(360deg); }
         }
       `}</style>
       
-      <div className="physics-reveal-container">
-        <div className="physics-reveal-header">
-          <h2>Indoor AI is flying blind.</h2>
-          <p>
-            Buildings have invisible physics that govern signals, heat, and sound.
-            One toggle reveals what your AI is missing.
+      <div style={{
+        maxWidth: '1200px',
+        margin: '0 auto',
+      }}>
+        {/* Header */}
+        <div style={{
+          textAlign: 'center',
+          marginBottom: '40px',
+        }}>
+          <div style={{
+            display: 'inline-flex',
+            alignItems: 'center',
+            gap: '8px',
+            padding: '6px 14px',
+            background: 'rgba(118,185,0,0.1)',
+            border: `1px solid ${NVIDIA_GREEN}40`,
+            borderRadius: '100px',
+            marginBottom: '20px',
+          }}>
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none">
+              <path d="M12 2L2 7l10 5 10-5-10-5zM2 17l10 5 10-5M2 12l10 5 10-5" 
+                    stroke={NVIDIA_GREEN} strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"/>
+            </svg>
+            <span style={{
+              fontSize: '12px',
+              fontWeight: 600,
+              color: NVIDIA_GREEN,
+              letterSpacing: '0.5px',
+            }}>
+              NVIDIA Inception Ready
+            </span>
+          </div>
+          
+          <h1 style={{
+            fontSize: 'clamp(36px, 6vw, 64px)',
+            fontWeight: 700,
+            color: '#fff',
+            letterSpacing: '-2px',
+            lineHeight: 1.1,
+            marginBottom: '16px',
+          }}>
+            See what your AI is missing.
+          </h1>
+          
+          <p style={{
+            fontSize: '18px',
+            color: '#888',
+            maxWidth: '600px',
+            margin: '0 auto 24px',
+            lineHeight: 1.6,
+          }}>
+            Buildings have invisible physics that govern RF signals, heat transfer, and sound propagation.
+            One toggle reveals what geometry alone cannot show.
           </p>
+          
+          <StandardsBadge />
         </div>
         
-        <div className="physics-reveal-demo">
-          <div className="physics-reveal-canvas-wrapper">
-            <canvas
-              ref={canvasRef}
-              className="physics-reveal-canvas"
-              style={{ 
-                width: canvasSize.width, 
-                height: canvasSize.height,
-              }}
-            />
+        {/* 3D Demo */}
+        <div style={{
+          position: 'relative',
+          borderRadius: '16px',
+          overflow: 'hidden',
+          background: '#000',
+          border: '1px solid rgba(255,255,255,0.1)',
+          boxShadow: '0 0 60px rgba(0,0,0,0.5)',
+        }}>
+          {/* 3D Canvas */}
+          <div style={{ height: '550px', position: 'relative' }}>
+            <Suspense fallback={
+              <div style={{
+                height: '100%',
+                display: 'flex',
+                alignItems: 'center',
+                justifyContent: 'center',
+                color: '#666',
+              }}>
+                Loading 3D scene...
+              </div>
+            }>
+              <Canvas
+                camera={{ position: [15, 12, 15], fov: 45 }}
+                dpr={[1, 2]}
+                gl={{
+                  antialias: true,
+                  alpha: true,
+                  powerPreference: 'high-performance',
+                }}
+              >
+                <Scene
+                  showPhysics={showPhysics}
+                  encoderProgress={encoderProgress}
+                  isProcessing={isProcessing}
+                  physicsChannel={physicsChannel}
+                />
+              </Canvas>
+            </Suspense>
+            
+            {/* Encoder status overlay */}
+            <div style={{
+              position: 'absolute',
+              top: '20px',
+              left: '20px',
+            }}>
+              <EncoderStatus
+                isProcessing={isProcessing}
+                encoderProgress={encoderProgress}
+                channelCount={11}
+              />
+            </div>
+            
+            {/* Isaac Sim badge */}
+            <div style={{
+              position: 'absolute',
+              top: '20px',
+              right: '20px',
+            }}>
+              <IsaacSimBadge active={showPhysics && encoderProgress === 1} />
+            </div>
+            
+            {/* Channel selector */}
+            <div style={{
+              position: 'absolute',
+              bottom: '20px',
+              left: '20px',
+            }}>
+              <ChannelSelector
+                channel={physicsChannel}
+                setChannel={setPhysicsChannel}
+                disabled={!showPhysics}
+              />
+            </div>
+            
+            {/* View hint */}
+            <div style={{
+              position: 'absolute',
+              bottom: '20px',
+              right: '20px',
+              fontSize: '11px',
+              color: '#555',
+              display: 'flex',
+              alignItems: 'center',
+              gap: '6px',
+            }}>
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+                <circle cx="12" cy="12" r="3"/>
+                <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"/>
+              </svg>
+              Drag to orbit • Scroll to zoom
+            </div>
           </div>
           
-          <div className="physics-reveal-controls">
-            <button className="physics-reveal-toggle" onClick={handleToggle}>
-              <span className="physics-reveal-toggle-icon">
+          {/* Toggle Control */}
+          <div style={{
+            padding: '20px',
+            display: 'flex',
+            justifyContent: 'center',
+            borderTop: '1px solid rgba(255,255,255,0.05)',
+            background: 'rgba(0,0,0,0.3)',
+          }}>
+            <button
+              onClick={handleToggle}
+              disabled={isProcessing}
+              style={{
+                display: 'flex',
+                alignItems: 'center',
+                gap: '12px',
+                padding: '14px 32px',
+                background: showPhysics 
+                  ? `linear-gradient(135deg, ${ENCODER_BLUE} 0%, #0088cc 100%)`
+                  : 'linear-gradient(135deg, #222 0%, #111 100%)',
+                border: showPhysics 
+                  ? `2px solid ${ENCODER_BLUE}`
+                  : '2px solid #333',
+                borderRadius: '100px',
+                cursor: isProcessing ? 'wait' : 'pointer',
+                transition: 'all 0.3s ease',
+                boxShadow: showPhysics 
+                  ? `0 0 30px ${ENCODER_BLUE}50`
+                  : '0 4px 20px rgba(0,0,0,0.3)',
+                transform: isProcessing ? 'scale(0.98)' : 'scale(1)',
+                color: '#fff',
+                fontSize: '15px',
+                fontWeight: 600,
+                fontFamily: 'inherit',
+              }}
+            >
+              <span style={{
+                width: '24px',
+                height: '24px',
+                borderRadius: '50%',
+                background: showPhysics 
+                  ? 'rgba(255,255,255,0.2)'
+                  : 'rgba(255,255,255,0.1)',
+                display: 'flex',
+                alignItems: 'center',
+                justifyContent: 'center',
+                fontSize: '14px',
+              }}>
                 {showPhysics ? '👁️' : '◯'}
               </span>
-              {showPhysics ? 'Hide Physics Layer' : 'Reveal Physics Layer'}
+              {showPhysics ? 'Hide Physics Layer' : 'Run PhysForm Encoder'}
             </button>
           </div>
-          
-          <div className="physics-reveal-stats">
-            <div className="physics-stat">
-              <div className="physics-stat-value danger">-92 dBm</div>
-              <div className="physics-stat-label">Dead zone behind core</div>
-            </div>
-            <div className="physics-stat">
-              <div className="physics-stat-value">45 dB</div>
-              <div className="physics-stat-label">Concrete core loss</div>
-            </div>
-            <div className="physics-stat">
-              <div className="physics-stat-value good">-35 dBm</div>
-              <div className="physics-stat-label">Office A signal</div>
-            </div>
-            <div className="physics-stat">
-              <div className="physics-stat-value">11</div>
-              <div className="physics-stat-label">Physics channels</div>
-            </div>
-          </div>
-          
-          <div className="physics-reveal-footer">
-            <p>
-              <strong>11 physics channels.</strong> 45+ materials. Engineering standards, not guesswork.
-            </p>
-          </div>
+        </div>
+        
+        {/* Stats */}
+        <div style={{ marginTop: '32px' }}>
+          <StatsBadges showPhysics={showPhysics} encoderProgress={encoderProgress} />
+        </div>
+        
+        {/* Pipeline Visual */}
+        <div style={{ marginTop: '32px' }}>
+          <PipelineVisual showPhysics={showPhysics} encoderProgress={encoderProgress} />
+        </div>
+        
+        {/* Bottom tagline */}
+        <div style={{
+          textAlign: 'center',
+          marginTop: '40px',
+          color: '#666',
+          fontSize: '14px',
+        }}>
+          <p style={{ marginBottom: '8px' }}>
+            <strong style={{ color: '#888' }}>11 physics channels.</strong>{' '}
+            45+ materials. Engineering standards, not guesswork.
+          </p>
+          <p style={{ fontSize: '12px', color: '#555' }}>
+            Validated in NVIDIA Isaac Sim across 10 building types • Encoder accuracy: r = 0.74 vs ground truth
+          </p>
         </div>
       </div>
     </section>
