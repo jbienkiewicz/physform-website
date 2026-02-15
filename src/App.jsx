@@ -1,8 +1,8 @@
 import React, { useState, useEffect, useRef, Suspense, lazy } from 'react';
 import ModelerSection from './components/ModelerSection';
-import RobotDemo from './components/RobotDemo';
 
-// Lazy load the heavy 3D component
+// Lazy load heavy 3D components
+const UnifiedDemo = lazy(() => import('./components/UnifiedDemo'));
 const Physics3D = lazy(() => import('./components/Physics3D'));
 
 // ============================================================================
@@ -1193,6 +1193,7 @@ export default function PhysFormSite() {
           </a>
           
           <div className="nav-links">
+            <a href="#demo">Demo</a>
             <a href="#how-it-works">How It Works</a>
             <a href="#what-you-get">What You Get</a>
             <a href="#applications">Applications</a>
@@ -1213,6 +1214,7 @@ export default function PhysFormSite() {
           {Icons.close}
         </button>
         <div className="mobile-nav-links">
+          <a href="#demo" onClick={() => setMobileNavOpen(false)}>Demo</a>
           <a href="#how-it-works" onClick={() => setMobileNavOpen(false)}>How It Works</a>
           <a href="#what-you-get" onClick={() => setMobileNavOpen(false)}>What You Get</a>
           <a href="#applications" onClick={() => setMobileNavOpen(false)}>Applications</a>
@@ -1389,32 +1391,40 @@ export default function PhysFormSite() {
       {/* 3D BUILDING MODELER */}
       <ModelerSection />
 
-      {/* ROBOT COMPARISON DEMO */}
-      <section className="section section-gray">
-        <div className="section-header" style={{ textAlign: 'center', maxWidth: '700px', margin: '0 auto 48px' }}>
-          <h2>See the difference in action.</h2>
-          <p>
-            Watch two robots navigate the same building—one with physics awareness, one without. The results speak for themselves.
-          </p>
-        </div>
-        <RobotDemo />
-      </section>
-
-      {/* 3D PHYSICS VISUALIZATION */}
-      <section className="section section-dark">
+      {/* UNIFIED 3D DEMO - Hero Demo */}
+      <section id="demo" className="section section-dark">
         <div className="container">
           <div className="section-header" style={{ textAlign: 'center', maxWidth: '700px', margin: '0 auto 48px' }}>
-            <h2 style={{ color: '#FFF' }}>Volumetric physics visualization.</h2>
+            <h2 style={{ color: '#FFF' }}>See the difference in action.</h2>
             <p style={{ color: '#999' }}>
-              Explore RF propagation, thermal gradients, and acoustic fields in 3D. Toggle between physics channels. This is what your AI sees.
+              Watch two robots race through a building. One understands physics—RF dead zones, material attenuation, signal propagation. The other only sees geometry. Watch what happens when the geometry-only robot tries to cut through the concrete core.
             </p>
           </div>
           <Suspense fallback={
             <div style={{ height: '600px', display: 'flex', alignItems: 'center', justifyContent: 'center', background: 'rgba(255,255,255,0.05)', borderRadius: '12px' }}>
+              <div style={{ color: '#666', fontSize: '14px' }}>Loading 3D demo...</div>
+            </div>
+          }>
+            <UnifiedDemo className="h-[600px]" />
+          </Suspense>
+        </div>
+      </section>
+
+      {/* 3D PHYSICS VISUALIZATION - Volumetric View */}
+      <section className="section section-gray">
+        <div className="container">
+          <div className="section-header" style={{ textAlign: 'center', maxWidth: '700px', margin: '0 auto 48px' }}>
+            <h2>Volumetric physics visualization.</h2>
+            <p>
+              Explore RF propagation, thermal gradients, and acoustic fields in 3D. Toggle between physics channels. This is what your AI sees.
+            </p>
+          </div>
+          <Suspense fallback={
+            <div style={{ height: '500px', display: 'flex', alignItems: 'center', justifyContent: 'center', background: 'rgba(0,0,0,0.05)', borderRadius: '12px' }}>
               <div style={{ color: '#666', fontSize: '14px' }}>Loading 3D visualization...</div>
             </div>
           }>
-            <Physics3D className="h-[600px]" />
+            <Physics3D className="h-[500px]" />
           </Suspense>
         </div>
       </section>
