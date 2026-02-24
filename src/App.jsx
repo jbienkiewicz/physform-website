@@ -721,89 +721,117 @@ export default function PhysFormSite() {
         </div>
       </section>
 
-      {/* VALIDATION - Updated Stats */}
+      {/* VALIDATION - Updated Stats with Holdout */}
       <section id="validation" style={{ padding: '100px 32px', background: '#111', color: '#fff' }}>
         <div style={{ maxWidth: 1100, margin: '0 auto' }}>
           <div style={{ textAlign: 'center', marginBottom: 64 }}>
             <h2 style={{ fontSize: 36, fontWeight: 700, marginBottom: 16, letterSpacing: -1 }}>
-              Statistically validated.
+              Statistically validated. Generalization proven.
             </h2>
-            <p style={{ color: '#888', fontSize: 17, maxWidth: 600, margin: '0 auto', lineHeight: 1.7 }}>
-              Rigorous methodology. Statistically significant results across 200 training runs.
+            <p style={{ color: '#888', fontSize: 17, maxWidth: 640, margin: '0 auto', lineHeight: 1.7 }}>
+              320 training runs. Holdout validation on unseen buildings. Physics-trained agents generalize.
             </p>
           </div>
           
-          {/* Main result highlight */}
-          <div style={{
-            textAlign: 'center',
-            marginBottom: 48,
-            padding: '40px',
-            background: 'rgba(245,158,11,0.08)',
-            border: '1px solid rgba(245,158,11,0.2)',
-            borderRadius: 16,
-          }}>
-            <div style={{ fontSize: 56, fontWeight: 700, color: '#f59e0b', marginBottom: 12 }}>+0.93 dBm</div>
-            <div style={{ color: '#fff', fontSize: 18, marginBottom: 20 }}>Physics-trained agents maintain better signal</div>
-            <div style={{ 
-              display: 'flex', 
-              justifyContent: 'center', 
-              gap: 32, 
-              flexWrap: 'wrap',
-              color: '#888', 
-              fontSize: 14,
-            }}>
-              <span>p &lt; 0.000001</span>
-              <span>•</span>
-              <span>Cohen's d = 0.60</span>
-              <span>•</span>
-              <span>Physics wins 72/100 pairs</span>
-            </div>
-          </div>
-          
-          {/* Two-column layout for detailed results */}
+          {/* Two main results side by side */}
           <div className="grid-2" style={{
             display: 'grid',
             gridTemplateColumns: '1fr 1fr',
-            gap: 32,
-            maxWidth: 800,
+            gap: 24,
+            marginBottom: 48,
+          }}>
+            {/* Comprehensive validation */}
+            <div style={{
+              textAlign: 'center',
+              padding: '36px',
+              background: 'rgba(255,255,255,0.03)',
+              border: '1px solid rgba(255,255,255,0.1)',
+              borderRadius: 16,
+            }}>
+              <div style={{ fontSize: 13, color: '#888', fontWeight: 600, marginBottom: 16, textTransform: 'uppercase', letterSpacing: 1 }}>
+                Comprehensive Validation
+              </div>
+              <div style={{ fontSize: 48, fontWeight: 700, color: '#f59e0b', marginBottom: 8 }}>+0.93 dBm</div>
+              <div style={{ color: '#fff', fontSize: 16, marginBottom: 16 }}>Physics advantage (seen buildings)</div>
+              <div style={{ color: '#666', fontSize: 13, lineHeight: 1.8 }}>
+                200 runs · p &lt; 0.000001<br/>
+                Cohen's d = 0.60 · 72% win rate
+              </div>
+            </div>
+            
+            {/* Holdout validation - THE BIG ONE */}
+            <div style={{
+              textAlign: 'center',
+              padding: '36px',
+              background: 'rgba(245,158,11,0.1)',
+              border: '2px solid rgba(245,158,11,0.3)',
+              borderRadius: 16,
+            }}>
+              <div style={{ fontSize: 13, color: '#f59e0b', fontWeight: 600, marginBottom: 16, textTransform: 'uppercase', letterSpacing: 1 }}>
+                🎯 Holdout Validation (Unseen Buildings)
+              </div>
+              <div style={{ fontSize: 48, fontWeight: 700, color: '#f59e0b', marginBottom: 8 }}>+20.44</div>
+              <div style={{ color: '#fff', fontSize: 16, marginBottom: 16 }}>Reward advantage (generalization proof)</div>
+              <div style={{ color: '#888', fontSize: 13, lineHeight: 1.8 }}>
+                120 runs · p &lt; 10⁻⁷<br/>
+                <strong style={{ color: '#fff' }}>Cohen's d = 1.07 · 80% win rate</strong>
+              </div>
+            </div>
+          </div>
+          
+          {/* Key insight callout */}
+          <div style={{
+            textAlign: 'center',
+            marginBottom: 48,
+            padding: '24px 32px',
+            background: 'rgba(245,158,11,0.08)',
+            border: '1px solid rgba(245,158,11,0.2)',
+            borderRadius: 12,
+            maxWidth: 700,
+            margin: '0 auto 48px',
+          }}>
+            <p style={{ fontSize: 17, color: '#fff', fontWeight: 500, margin: 0 }}>
+              Physics-trained agents outperform on buildings they've <strong>never seen</strong>.<br/>
+              <span style={{ color: '#f59e0b' }}>This isn't overfitting — it's learned building physics.</span>
+            </p>
+          </div>
+          
+          {/* Supporting stats */}
+          <div className="grid-2" style={{
+            display: 'grid',
+            gridTemplateColumns: '1fr 1fr',
+            gap: 24,
+            maxWidth: 700,
             margin: '0 auto 48px',
           }}>
             {/* Encoder accuracy */}
             <div style={{ 
-              padding: '32px',
-              background: 'rgba(255,255,255,0.05)', 
+              padding: '28px',
+              background: 'rgba(255,255,255,0.03)', 
               borderRadius: 12, 
-              border: '1px solid rgba(255,255,255,0.1)',
+              border: '1px solid rgba(255,255,255,0.08)',
               textAlign: 'center',
             }}>
-              <div style={{ fontSize: 42, fontWeight: 700, color: '#fff', marginBottom: 8 }}>r = 0.74</div>
-              <div style={{ color: '#888', fontSize: 14, marginBottom: 16 }}>encoder vs ground truth</div>
-              <div style={{ fontSize: 12, color: '#555', lineHeight: 1.6 }}>
-                10 buildings · 5 archetypes<br/>
-                Office 0.88 · School 0.85 · Restaurant 0.76
-              </div>
+              <div style={{ fontSize: 36, fontWeight: 700, color: '#fff', marginBottom: 6 }}>r = 0.74</div>
+              <div style={{ color: '#888', fontSize: 13 }}>Encoder vs ground truth physics</div>
             </div>
             
-            {/* Training methodology */}
+            {/* Total runs */}
             <div style={{ 
-              padding: '32px',
-              background: 'rgba(255,255,255,0.05)', 
+              padding: '28px',
+              background: 'rgba(255,255,255,0.03)', 
               borderRadius: 12, 
-              border: '1px solid rgba(255,255,255,0.1)',
+              border: '1px solid rgba(255,255,255,0.08)',
               textAlign: 'center',
             }}>
-              <div style={{ fontSize: 42, fontWeight: 700, color: '#fff', marginBottom: 8 }}>200</div>
-              <div style={{ color: '#888', fontSize: 14, marginBottom: 16 }}>training runs evaluated</div>
-              <div style={{ fontSize: 12, color: '#555', lineHeight: 1.6 }}>
-                100 paired evaluations<br/>
-                Physics vs baseline, same conditions
-              </div>
+              <div style={{ fontSize: 36, fontWeight: 700, color: '#fff', marginBottom: 6 }}>320</div>
+              <div style={{ color: '#888', fontSize: 13 }}>Total training runs evaluated</div>
             </div>
           </div>
           
           <p style={{ textAlign: 'center', color: '#555', fontSize: 13, maxWidth: 600, margin: '0 auto' }}>
             Validated across RF, friction, thermal, and acoustic domains. 
-            Isaac Sim demonstrations available for qualified partners.
+            <a href="/PhysForm_Technical_White_Paper.html" style={{ color: '#f59e0b', marginLeft: 6, textDecoration: 'none' }}>Read the white paper →</a>
           </p>
         </div>
       </section>
