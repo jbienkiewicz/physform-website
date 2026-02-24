@@ -4,22 +4,22 @@ const Vision = () => {
   const useCases = [
     {
       title: "Warehouse Robotics",
-      description: "Pre-train AMRs in simulation with physics-aware understanding of floor friction, RF dead zones, and acoustic boundaries.",
+      description: "AMRs that understand floor friction, RF dead zones, and acoustic boundaries before deployment.",
       icon: "🏭"
     },
     {
       title: "Smart Buildings",
-      description: "Train HVAC optimization models that predict thermal behavior across complex multi-zone spaces (simulation-validated).",
+      description: "HVAC optimization that predicts thermal behavior across complex multi-zone spaces.",
       icon: "🏢"
     },
     {
       title: "Indoor Navigation",
-      description: "Simulation-trained AR/VR systems with priors for routing around RF-blocking materials.",
+      description: "AR/VR systems that maintain connectivity by routing around RF-blocking materials.",
       icon: "🗺️"
     },
     {
       title: "Construction Robotics",
-      description: "Pre-train autonomous systems in simulation to adapt to material properties during building assembly.",
+      description: "Autonomous systems that adapt to material properties during building assembly.",
       icon: "🔨"
     }
   ];
@@ -39,26 +39,8 @@ const Vision = () => {
             <span className="gradient-text">indoor spatial AI</span>
           </h2>
           <p className="text-xl text-white/50 mt-6 max-w-3xl mx-auto">
-            Pre-train in simulation, deploy with better priors. Foundation models that understand buildings as physical systems—giving the next generation of robotics a stronger starting point for real-world transfer.
+            Pre-train once, deploy anywhere. Foundation models that understand buildings as physical systems—ready for the next generation of robotics and simulation.
           </p>
-        </div>
-
-        {/* World Models Vision */}
-        <div className="glass rounded-3xl p-8 md:p-12 mb-20 relative overflow-hidden">
-          <div className="absolute inset-0 bg-gradient-to-r from-cyan-500/5 via-transparent to-emerald-500/5" />
-          <div className="relative max-w-4xl mx-auto">
-            <p className="text-cyan-400/60 text-xs font-medium tracking-widest uppercase mb-4">The Bigger Picture</p>
-            <h3 className="text-2xl md:text-3xl font-bold mb-6">
-              Robotics is the first application.
-              <span className="gradient-text"> Not the last.</span>
-            </h3>
-            <p className="text-lg text-white/60 leading-relaxed mb-6">
-              The same methodology that improves robot training today—physics-grounded representations of indoor spaces—is the foundation for something larger. As spatial AI evolves toward world models and embodied foundation models, the need for high-fidelity physics understanding of the built environment becomes universal.
-            </p>
-            <p className="text-white/40 text-sm italic">
-              What ImageNet did for computer vision, structured physics data will do for spatial intelligence.
-            </p>
-          </div>
         </div>
 
         {/* Use Cases */}
@@ -119,7 +101,7 @@ const Vision = () => {
               </h3>
               
               <p className="text-lg text-white/60 max-w-2xl mx-auto mb-10">
-                We're actively seeking partnerships with robotics companies, simulation platforms, and teams building the infrastructure for spatial AI and world models.
+                We're actively seeking partnerships with robotics companies, simulation platforms, and enterprise teams building the next generation of spatial AI.
               </p>
               
               <div className="flex flex-col sm:flex-row justify-center gap-4">

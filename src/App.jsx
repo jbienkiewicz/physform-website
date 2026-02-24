@@ -1,81 +1,148 @@
-import React, { useState, useEffect, Suspense, lazy } from 'react';
-import PhysicsReveal from './components/PhysicsReveal';
-import ModelerSection from './components/ModelerSection';
+import React, { useState, useEffect, useRef } from 'react';
+import { Check, ArrowRight } from 'lucide-react';
 
-// Lazy load heavy 3D components
-const UnifiedDemo = lazy(() => import('./components/UnifiedDemo'));
-const Physics3D = lazy(() => import('./components/Physics3D'));
-
-// Mobile detection hook
-function useIsMobile() {
-  const getIsMobile = () => {
-    if (typeof window === 'undefined') return false;
-    return window.innerWidth < 768 || /iPhone|iPad|iPod|Android/i.test(navigator.userAgent);
-  };
-  const [isMobile, setIsMobile] = useState(getIsMobile);
+// ============================================================================
+// BUILDING VISUALIZATION
+// ============================================================================
+function BuildingDiagram({ showPhysics = false }) {
+  const canvasRef = useRef(null);
+  
   useEffect(() => {
-    const check = () => setIsMobile(getIsMobile());
-    window.addEventListener('resize', check);
-    return () => window.removeEventListener('resize', check);
-  }, []);
-  return isMobile;
+    const canvas = canvasRef.current;
+    if (!canvas) return;
+    const ctx = canvas.getContext('2d');
+    const width = canvas.width;
+    const height = canvas.height;
+    
+    ctx.fillStyle = '#fafafa';
+    ctx.fillRect(0, 0, width, height);
+    
+    const padding = 40;
+    const buildingX = padding;
+    const buildingY = padding;
+    const buildingW = width - padding * 2;
+    const buildingH = height - padding * 2;
+    
+    const rooms = [
+      { x: 0, y: 0, w: 0.4, h: 0.5, name: 'Office A' },
+      { x: 0.4, y: 0, w: 0.35, h: 0.5, name: 'Office B' },
+      { x: 0.75, y: 0, w: 0.25, h: 0.6, name: 'Server Room' },
+      { x: 0, y: 0.5, w: 0.45, h: 0.5, name: 'Conference' },
+      { x: 0.45, y: 0.5, w: 0.3, h: 0.5, name: 'Lobby' },
+      { x: 0.75, y: 0.6, w: 0.25, h: 0.4, name: 'Break Room' },
+    ];
+    
+    const signalX = buildingX + buildingW * 0.15;
+    const signalY = buildingY + buildingH * 0.25;
+    
+    if (showPhysics) {
+      const signalStrength = [0.95, 0.6, 0.15, 0.5, 0.4, 0.2];
+      rooms.forEach((room, i) => {
+        const rx = buildingX + buildingW * room.x;
+        const ry = buildingY + buildingH * room.y;
+        const rw = buildingW * room.w;
+        const rh = buildingH * room.h;
+        const signal = signalStrength[i];
+        const r = Math.floor(220 * (1 - signal) + 34 * signal);
+        const g = Math.floor(80 * (1 - signal) + 197 * signal);
+        const b = Math.floor(80 * (1 - signal) + 94 * signal);
+        ctx.fillStyle = `rgba(${r}, ${g}, ${b}, 0.25)`;
+        ctx.fillRect(rx + 1, ry + 1, rw - 2, rh - 2);
+      });
+      
+      ctx.beginPath();
+      ctx.arc(signalX, signalY, 8, 0, Math.PI * 2);
+      ctx.fillStyle = '#111';
+      ctx.fill();
+    }
+    
+    ctx.strokeStyle = showPhysics ? '#cbd5e1' : '#e2e8f0';
+    ctx.lineWidth = 1;
+    
+    rooms.forEach(room => {
+      const rx = buildingX + buildingW * room.x;
+      const ry = buildingY + buildingH * room.y;
+      const rw = buildingW * room.w;
+      const rh = buildingH * room.h;
+      ctx.strokeRect(rx, ry, rw, rh);
+      ctx.fillStyle = showPhysics ? '#64748b' : '#94a3b8';
+      ctx.font = '11px system-ui';
+      ctx.textAlign = 'center';
+      ctx.fillText(room.name, rx + rw / 2, ry + rh / 2 + 4);
+    });
+    
+    const walls = [
+      { x1: 0.4, y1: 0, x2: 0.4, y2: 0.5, material: 'Concrete', db: '12 dB' },
+      { x1: 0.75, y1: 0, x2: 0.75, y2: 1, material: 'Steel', db: '45 dB' },
+      { x1: 0, y1: 0.5, x2: 0.75, y2: 0.5, material: 'Drywall', db: '3 dB' },
+    ];
+    
+    walls.forEach(wall => {
+      const x1 = buildingX + buildingW * wall.x1;
+      const y1 = buildingY + buildingH * wall.y1;
+      const x2 = buildingX + buildingW * wall.x2;
+      const y2 = buildingY + buildingH * wall.y2;
+      ctx.strokeStyle = '#94a3b8';
+      ctx.lineWidth = wall.material === 'Steel' ? 4 : wall.material === 'Concrete' ? 3 : 2;
+      ctx.beginPath();
+      ctx.moveTo(x1, y1);
+      ctx.lineTo(x2, y2);
+      ctx.stroke();
+      
+      if (showPhysics) {
+        const midX = (x1 + x2) / 2;
+        const midY = (y1 + y2) / 2;
+        const isVertical = Math.abs(x1 - x2) < 1;
+        ctx.save();
+        if (isVertical) {
+          ctx.translate(midX + 14, midY);
+          ctx.rotate(-Math.PI / 2);
+        } else {
+          ctx.translate(midX, midY - 10);
+        }
+        ctx.fillStyle = '#111';
+        ctx.font = 'bold 10px system-ui';
+        ctx.textAlign = 'center';
+        ctx.fillText(wall.db, 0, 4);
+        ctx.restore();
+      }
+    });
+    
+    ctx.strokeStyle = '#64748b';
+    ctx.lineWidth = 2;
+    ctx.strokeRect(buildingX, buildingY, buildingW, buildingH);
+    
+    if (showPhysics) {
+      ctx.fillStyle = '#64748b';
+      ctx.font = '11px system-ui';
+      ctx.textAlign = 'left';
+      ctx.fillText('RF Signal:', padding, height - 12);
+      const gradientWidth = 80;
+      const gradient = ctx.createLinearGradient(padding + 70, 0, padding + 70 + gradientWidth, 0);
+      gradient.addColorStop(0, '#22c55e');
+      gradient.addColorStop(1, '#ef4444');
+      ctx.fillStyle = gradient;
+      ctx.fillRect(padding + 70, height - 22, gradientWidth, 12);
+    }
+    
+  }, [showPhysics]);
+  
+  return (
+    <canvas 
+      ref={canvasRef} 
+      width={480} 
+      height={320}
+      style={{ 
+        width: '100%', 
+        maxWidth: 480,
+        display: 'block',
+        borderRadius: 8,
+        border: '1px solid #e5e5e5',
+        background: '#fafafa',
+      }} 
+    />
+  );
 }
-
-// ============================================================================
-// ICONS (minimal SVG)
-// ============================================================================
-const Icons = {
-  arrow: (
-    <svg width="16" height="16" viewBox="0 0 16 16" fill="none">
-      <path d="M3 8h10M9 4l4 4-4 4" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"/>
-    </svg>
-  ),
-  check: (
-    <svg width="16" height="16" viewBox="0 0 16 16" fill="none">
-      <path d="M3 8l4 4 6-8" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"/>
-    </svg>
-  ),
-  menu: (
-    <svg width="20" height="20" viewBox="0 0 20 20" fill="none">
-      <path d="M3 6h14M3 10h14M3 14h14" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round"/>
-    </svg>
-  ),
-  close: (
-    <svg width="20" height="20" viewBox="0 0 20 20" fill="none">
-      <path d="M5 5l10 10M15 5L5 15" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round"/>
-    </svg>
-  ),
-  cpu: (
-    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5">
-      <rect x="4" y="4" width="16" height="16" rx="2"/><rect x="9" y="9" width="6" height="6"/><path d="M9 1v3M15 1v3M9 20v3M15 20v3M20 9h3M20 14h3M1 9h3M1 14h3"/>
-    </svg>
-  ),
-  wifi: (
-    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5">
-      <path d="M5 12.55a11 11 0 0114 0M8.53 16.11a6 6 0 016.95 0"/><circle cx="12" cy="20" r="1" fill="currentColor"/>
-    </svg>
-  ),
-  thermometer: (
-    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5">
-      <path d="M14 14.76V3.5a2.5 2.5 0 00-5 0v11.26a4.5 4.5 0 105 0z"/>
-    </svg>
-  ),
-  glasses: (
-    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5">
-      <circle cx="6" cy="15" r="4"/><circle cx="18" cy="15" r="4"/><path d="M10 15h4M2 15V9a2 2 0 012-2h2M22 15V9a2 2 0 00-2-2h-2"/>
-    </svg>
-  ),
-};
-
-// Platform logos as simple text badges
-const platforms = [
-  { name: 'Isaac Sim', short: 'NVIDIA' },
-  { name: 'Unity', short: 'Unity' },
-  { name: 'Unreal', short: 'Unreal' },
-  { name: 'ROS 2', short: 'ROS2' },
-  { name: 'MATLAB', short: 'MATLAB' },
-  { name: 'Python', short: 'Python' },
-];
 
 // ============================================================================
 // EMAIL CAPTURE
@@ -86,26 +153,86 @@ function EmailCapture({ dark = false }) {
 
   if (submitted) {
     return (
-      <div className={`email-success ${dark ? 'dark' : ''}`}>
-        {Icons.check}
-        <span>We'll be in touch.</span>
+      <div style={{
+        display: 'inline-flex',
+        alignItems: 'center',
+        gap: 10,
+        padding: '14px 20px',
+        background: dark ? 'rgba(34,197,94,0.1)' : '#f0fdf4',
+        border: dark ? '1px solid rgba(34,197,94,0.2)' : '1px solid #bbf7d0',
+        borderRadius: 8,
+        color: dark ? '#4ade80' : '#16a34a',
+      }}>
+        <Check size={18} />
+        <span style={{ fontWeight: 500 }}>We'll be in touch.</span>
       </div>
     );
   }
 
   return (
-    <form onSubmit={(e) => { e.preventDefault(); if (email) setSubmitted(true); }} className={`email-form ${dark ? 'dark' : ''}`}>
+    <form onSubmit={(e) => { e.preventDefault(); if (email) setSubmitted(true); }} 
+      className="email-form"
+      style={{ display: 'flex', gap: 10 }}>
       <input
         type="email"
         placeholder="you@company.com"
         value={email}
         onChange={(e) => setEmail(e.target.value)}
         required
+        style={{
+          padding: '14px 18px',
+          background: dark ? 'rgba(255,255,255,0.08)' : '#fff',
+          border: dark ? '1px solid rgba(255,255,255,0.15)' : '1px solid #e5e5e5',
+          borderRadius: 8,
+          color: dark ? '#fff' : '#111',
+          fontSize: 15,
+          width: 260,
+          outline: 'none',
+        }}
       />
-      <button type="submit">
-        Get Early Access {Icons.arrow}
+      <button type="submit" style={{
+        padding: '14px 24px',
+        background: dark ? '#fff' : '#111',
+        color: dark ? '#111' : '#fff',
+        border: 'none',
+        borderRadius: 8,
+        fontWeight: 600,
+        fontSize: 14,
+        cursor: 'pointer',
+        display: 'flex',
+        alignItems: 'center',
+        gap: 8,
+      }}>
+        Get Access <ArrowRight size={16} />
       </button>
     </form>
+  );
+}
+
+// ============================================================================
+// PHYSICS CHANNEL CARD
+// ============================================================================
+function PhysicsChannelCard({ name, standard, icon }) {
+  return (
+    <div style={{
+      padding: '20px',
+      background: 'rgba(255,255,255,0.03)',
+      border: '1px solid rgba(255,255,255,0.1)',
+      borderRadius: 10,
+      textAlign: 'center',
+    }}>
+      <div style={{ fontSize: 24, marginBottom: 10 }}>{icon}</div>
+      <div style={{ fontSize: 14, fontWeight: 600, marginBottom: 6, color: '#fff' }}>{name}</div>
+      <div style={{ 
+        fontSize: 11, 
+        color: '#22c55e', 
+        fontWeight: 500,
+        textTransform: 'uppercase',
+        letterSpacing: 0.5,
+      }}>
+        {standard}
+      </div>
+    </div>
   );
 }
 
@@ -113,1302 +240,1007 @@ function EmailCapture({ dark = false }) {
 // MAIN APP
 // ============================================================================
 export default function PhysFormSite() {
-  const [mobileNavOpen, setMobileNavOpen] = useState(false);
-  const isMobile = useIsMobile();
+  const [showPhysics, setShowPhysics] = useState(false);
   
   return (
-    <div className="site">
+    <div style={{ 
+      background: '#fff', 
+      minHeight: '100vh', 
+      color: '#111', 
+      fontFamily: "'Inter', system-ui, -apple-system, sans-serif",
+      lineHeight: 1.6,
+      fontSize: 15,
+    }}>
       <style>{`
         @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap');
-        
-        * {
-          box-sizing: border-box;
-          margin: 0;
-          padding: 0;
-        }
-        
-        html {
-          -webkit-font-smoothing: antialiased;
-          -moz-osx-font-smoothing: grayscale;
-        }
-        
-        .site {
-          background: #FFF;
-          min-height: 100vh;
-          color: #111;
-          font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
-          line-height: 1.5;
-          font-size: 15px;
-        }
-        
-        /* ============ NAV ============ */
-        .nav {
-          position: sticky;
-          top: 0;
-          z-index: 50;
-          background: rgba(255,255,255,0.8);
-          backdrop-filter: blur(12px);
-          border-bottom: 1px solid #F0F0F0;
-        }
-        
-        .nav-inner {
-          display: flex;
-          justify-content: space-between;
-          align-items: center;
-          padding: 0 24px;
-          height: 64px;
-          max-width: 1200px;
-          margin: 0 auto;
-        }
-        
-        .nav-logo {
-          display: flex;
-          align-items: center;
-          gap: 10px;
-          font-weight: 600;
-          font-size: 16px;
-          letter-spacing: -0.3px;
-          text-decoration: none;
-          color: #111;
-        }
-        
-        .nav-logo-mark {
-          width: 28px;
-          height: 28px;
-          background: #111;
-          border-radius: 6px;
-          display: flex;
-          align-items: center;
-          justify-content: center;
-          color: #FFF;
-          font-weight: 700;
-          font-size: 14px;
-        }
-        
-        .nav-links {
-          display: flex;
-          align-items: center;
-          gap: 32px;
-        }
-        
-        .nav-links a {
-          color: #666;
-          text-decoration: none;
-          font-size: 14px;
-          font-weight: 500;
-          transition: color 0.15s;
-        }
-        
-        .nav-links a:hover {
-          color: #111;
-        }
-        
-        .nav-cta {
-          padding: 8px 16px;
-          background: #111;
-          color: #FFF !important;
-          border-radius: 6px;
-          font-size: 13px !important;
-        }
-        
-        .nav-cta:hover {
-          background: #333;
-        }
-        
-        .nav-mobile-toggle {
-          display: none;
-          background: none;
-          border: none;
-          cursor: pointer;
-          padding: 8px;
-          color: #111;
-        }
-        
-        /* Mobile nav overlay */
-        .mobile-nav {
-          position: fixed;
-          top: 0;
-          right: 0;
-          bottom: 0;
-          width: 280px;
-          background: #FFF;
-          z-index: 100;
-          padding: 24px;
-          box-shadow: -4px 0 24px rgba(0,0,0,0.1);
-          transform: translateX(100%);
-          transition: transform 0.25s ease;
-        }
-        
-        .mobile-nav.open {
-          transform: translateX(0);
-        }
-        
-        .mobile-nav-overlay {
-          position: fixed;
-          top: 0;
-          left: 0;
-          right: 0;
-          bottom: 0;
-          background: rgba(0,0,0,0.4);
-          z-index: 99;
-          opacity: 0;
-          pointer-events: none;
-          transition: opacity 0.25s;
-        }
-        
-        .mobile-nav-overlay.open {
-          opacity: 1;
-          pointer-events: auto;
-        }
-        
-        .mobile-nav-close {
-          position: absolute;
-          top: 20px;
-          right: 20px;
-          background: none;
-          border: none;
-          cursor: pointer;
-          color: #666;
-        }
-        
-        .mobile-nav-links {
-          display: flex;
-          flex-direction: column;
-          gap: 24px;
-          margin-top: 64px;
-        }
-        
-        .mobile-nav-links a {
-          color: #111;
-          text-decoration: none;
-          font-size: 18px;
-          font-weight: 500;
-        }
-        
-        /* ============ SECTIONS ============ */
-        .section {
-          padding: 120px 24px;
-          max-width: 1200px;
-          margin: 0 auto;
-        }
-        
-        .section-sm {
-          padding: 80px 24px;
-        }
-        
-        .section-full {
-          max-width: none;
-          padding-left: 0;
-          padding-right: 0;
-        }
-        
-        .section-gray {
-          background: #FAFAFA;
-        }
-        
-        .section-dark {
-          background: #0A0A0A;
-          color: #FFF;
-        }
-        
-        .container {
-          max-width: 1200px;
-          margin: 0 auto;
-          padding: 0 24px;
-        }
-        
-        /* ============ HERO ============ */
-        .hero {
-          padding: 100px 24px 120px;
-          max-width: 1200px;
-          margin: 0 auto;
-        }
-        
-        .hero-content {
-          max-width: 720px;
-        }
-        
-        .hero-eyebrow {
-          display: inline-block;
-          color: #666;
-          font-size: 13px;
-          font-weight: 500;
-          letter-spacing: 0.5px;
-          text-transform: uppercase;
-          margin-bottom: 16px;
-        }
-        
-        .hero-title {
-          font-size: 64px;
-          font-weight: 700;
-          line-height: 1.05;
-          letter-spacing: -2.5px;
-          margin-bottom: 24px;
-          color: #111;
-        }
-        
-        .hero-desc {
-          font-size: 20px;
-          color: #666;
-          line-height: 1.6;
-          max-width: 540px;
-          margin-bottom: 40px;
-        }
-        
-        .hero-platforms {
-          margin-top: 56px;
-          padding-top: 32px;
-          border-top: 1px solid #E5E5E5;
-        }
-        
-        .hero-platforms-label {
-          font-size: 12px;
-          color: #999;
-          text-transform: uppercase;
-          letter-spacing: 0.5px;
-          font-weight: 500;
-          margin-bottom: 16px;
-        }
-        
-        .platform-badges {
-          display: flex;
-          flex-wrap: wrap;
-          gap: 8px;
-        }
-        
-        .platform-badge {
-          padding: 8px 14px;
-          background: #FFF;
-          border: 1px solid #E5E5E5;
-          border-radius: 6px;
-          font-size: 13px;
-          font-weight: 500;
-          color: #444;
-          transition: all 0.15s;
-        }
-        
-        .platform-badge:hover {
-          border-color: #CCC;
-          background: #FAFAFA;
-        }
-        
-        /* ============ EMAIL FORM ============ */
-        .email-form {
-          display: flex;
-          gap: 8px;
-        }
-        
-        .email-form input {
-          padding: 12px 16px;
-          background: #FFF;
-          border: 1px solid #E5E5E5;
-          border-radius: 8px;
-          font-size: 14px;
-          width: 260px;
-          outline: none;
-          font-family: inherit;
-          transition: border-color 0.15s;
-        }
-        
-        .email-form input:focus {
-          border-color: #111;
-        }
-        
-        .email-form button {
-          padding: 12px 20px;
-          background: #111;
-          color: #FFF;
-          border: none;
-          border-radius: 8px;
-          font-size: 14px;
-          font-weight: 500;
-          cursor: pointer;
-          display: flex;
-          align-items: center;
-          gap: 8px;
-          font-family: inherit;
-          transition: background 0.15s;
-        }
-        
-        .email-form button:hover {
-          background: #333;
-        }
-        
-        .email-form.dark input {
-          background: rgba(255,255,255,0.1);
-          border-color: rgba(255,255,255,0.2);
-          color: #FFF;
-        }
-        
-        .email-form.dark input::placeholder {
-          color: rgba(255,255,255,0.5);
-        }
-        
-        .email-form.dark input:focus {
-          border-color: rgba(255,255,255,0.4);
-        }
-        
-        .email-form.dark button {
-          background: #FFF;
-          color: #111;
-        }
-        
-        .email-success {
-          display: inline-flex;
-          align-items: center;
-          gap: 8px;
-          padding: 12px 20px;
-          background: #F0FDF4;
-          border-radius: 8px;
-          color: #166534;
-          font-weight: 500;
-          font-size: 14px;
-        }
-        
-        .email-success.dark {
-          background: rgba(34, 197, 94, 0.15);
-          color: #4ADE80;
-        }
-        
-        /* ============ PROBLEM ============ */
-        .problem-header {
-          max-width: 600px;
-          margin-bottom: 64px;
-        }
-        
-        .problem-header h2 {
-          font-size: 40px;
-          font-weight: 700;
-          letter-spacing: -1.5px;
-          line-height: 1.1;
-          margin-bottom: 20px;
-        }
-        
-        .problem-header p {
-          font-size: 18px;
-          color: #666;
-          line-height: 1.7;
-        }
-        
-        .problem-grid {
-          display: grid;
-          grid-template-columns: 1fr 1fr;
-          gap: 80px;
-          align-items: start;
-        }
-        
-        .diagram-wrapper {
-          position: sticky;
-          top: 100px;
-        }
-        
-        .toggle-row {
-          display: flex;
-          gap: 8px;
-          margin-top: 16px;
-        }
-        
-        .toggle-btn {
-          padding: 8px 16px;
-          border: 1px solid #E5E5E5;
-          border-radius: 6px;
-          font-size: 13px;
-          font-weight: 500;
-          cursor: pointer;
-          background: #FFF;
-          color: #666;
-          font-family: inherit;
-          transition: all 0.15s;
-        }
-        
-        .toggle-btn:hover {
-          border-color: #CCC;
-        }
-        
-        .toggle-btn.active {
-          background: #111;
-          color: #FFF;
-          border-color: #111;
-        }
-        
-        .explanation h3 {
-          font-size: 24px;
-          font-weight: 600;
-          letter-spacing: -0.5px;
-          margin-bottom: 16px;
-        }
-        
-        .explanation p {
-          color: #666;
-          line-height: 1.7;
-          margin-bottom: 24px;
-        }
-        
-        .code-block {
-          background: #FAFAFA;
-          border: 1px solid #E5E5E5;
-          border-radius: 8px;
-          padding: 20px;
-          font-family: 'SF Mono', 'Fira Code', monospace;
-          font-size: 13px;
-          line-height: 1.8;
-          color: #333;
-        }
-        
-        .code-block .key {
-          color: #999;
-        }
-        
-        /* ============ APPLICATIONS ============ */
-        .section-header {
-          max-width: 560px;
-          margin-bottom: 64px;
-        }
-        
-        .section-header h2 {
-          font-size: 40px;
-          font-weight: 700;
-          letter-spacing: -1.5px;
-          line-height: 1.1;
-          margin-bottom: 20px;
-        }
-        
-        .section-header p {
-          font-size: 18px;
-          color: #666;
-          line-height: 1.7;
-        }
-        
-        .apps-grid {
-          display: grid;
-          grid-template-columns: repeat(4, 1fr);
-          gap: 24px;
-        }
-        
-        .app-card {
-          padding: 32px 28px;
-          background: #FAFAFA;
-          border-radius: 12px;
-          transition: all 0.2s;
-        }
-        
-        .app-card:hover {
-          background: #F0F0F0;
-        }
-        
-        .app-card-icon {
-          color: #666;
-          margin-bottom: 20px;
-        }
-        
-        .app-card h3 {
-          font-size: 17px;
-          font-weight: 600;
-          margin-bottom: 8px;
-          letter-spacing: -0.3px;
-        }
-        
-        .app-card p {
-          font-size: 14px;
-          color: #666;
-          line-height: 1.6;
-        }
-        
-        /* ============ PROOF (DARK) ============ */
-        .proof-header {
-          text-align: center;
-          max-width: 600px;
-          margin: 0 auto 80px;
-        }
-        
-        .proof-header h2 {
-          font-size: 40px;
-          font-weight: 700;
-          letter-spacing: -1.5px;
-          margin-bottom: 16px;
-        }
-        
-        .proof-header p {
-          font-size: 18px;
-          color: #999;
-          line-height: 1.7;
-        }
-        
-        .proof-stats {
-          display: flex;
-          justify-content: center;
-          align-items: center;
-          gap: 48px;
-          margin-bottom: 80px;
-        }
-        
-        .proof-stat {
-          text-align: center;
-        }
-        
-        .proof-stat-value {
-          font-size: 80px;
-          font-weight: 700;
-          letter-spacing: -4px;
-          line-height: 1;
-        }
-        
-        .proof-stat-value.highlight {
-          color: #3B82F6;
-        }
-        
-        .proof-stat-value.muted {
-          color: #666;
-        }
-        
-        .proof-stat-label {
-          font-size: 14px;
-          color: #666;
-          margin-top: 12px;
-        }
-        
-        .proof-vs {
-          font-size: 20px;
-          color: #444;
-          font-weight: 500;
-        }
-        
-        .domains-grid {
-          display: grid;
-          grid-template-columns: repeat(4, 1fr);
-          gap: 16px;
-          max-width: 900px;
-          margin: 0 auto;
-        }
-        
-        .domain-card {
-          background: rgba(255,255,255,0.05);
-          border: 1px solid rgba(255,255,255,0.1);
-          border-radius: 12px;
-          padding: 28px 20px;
-          text-align: center;
-        }
-        
-        .domain-label {
-          font-size: 12px;
-          font-weight: 600;
-          text-transform: uppercase;
-          letter-spacing: 0.5px;
-          margin-bottom: 8px;
-        }
-        
-        .domain-value {
-          font-size: 36px;
-          font-weight: 700;
-          letter-spacing: -1px;
-        }
-        
-        .domain-metric {
-          font-size: 13px;
-          color: #666;
-          margin-top: 4px;
-        }
-        
-        .proof-footer {
-          text-align: center;
-          color: #666;
-          font-size: 13px;
-          margin-top: 48px;
-        }
-        
-        /* ============ HOW IT WORKS ============ */
-        .steps-grid {
-          display: grid;
-          grid-template-columns: repeat(4, 1fr);
-          gap: 48px;
-        }
-        
-        .step-num {
-          font-size: 12px;
-          font-weight: 600;
-          color: #999;
-          margin-bottom: 16px;
-        }
-        
-        .step h3 {
-          font-size: 20px;
-          font-weight: 600;
-          letter-spacing: -0.3px;
-          margin-bottom: 12px;
-        }
-        
-        .step p {
-          font-size: 14px;
-          color: #666;
-          line-height: 1.7;
-        }
-        
-        /* ============ ARCHITECTURE ============ */
-        .architecture {
-          max-width: 800px;
-          margin: 0 auto;
-        }
-        
-        .architecture h2 {
-          font-size: 32px;
-          font-weight: 700;
-          letter-spacing: -1px;
-          text-align: center;
-          margin-bottom: 48px;
-        }
-        
-        .arch-stack {
-          border: 1px solid #E5E5E5;
-          border-radius: 12px;
-          overflow: hidden;
-        }
-        
-        .arch-row {
-          display: flex;
-          justify-content: space-between;
-          align-items: center;
-          padding: 20px 28px;
-          border-bottom: 1px solid #E5E5E5;
-          background: #FFF;
-        }
-        
-        .arch-row:last-child {
-          border-bottom: none;
-        }
-        
-        .arch-row.highlight {
-          background: #F0F7FF;
-        }
-        
-        .arch-row-label {
-          font-family: 'SF Mono', 'Fira Code', monospace;
-          font-size: 13px;
-          font-weight: 500;
-          color: #666;
-        }
-        
-        .arch-row.highlight .arch-row-label {
-          color: #3B82F6;
-          font-weight: 600;
-        }
-        
-        .arch-row-detail {
-          font-size: 13px;
-          color: #999;
-        }
-        
-        .arch-footer {
-          text-align: center;
-          color: #666;
-          margin-top: 32px;
-          font-size: 15px;
-        }
-        
-        /* ============ TEAM ============ */
-        .team {
-          max-width: 600px;
-          margin: 0 auto;
-          text-align: center;
-        }
-        
-        .team h2 {
-          font-size: 32px;
-          font-weight: 700;
-          letter-spacing: -1px;
-          margin-bottom: 12px;
-        }
-        
-        .team > p {
-          color: #666;
-          margin-bottom: 48px;
-        }
-        
-        .team-grid {
-          display: flex;
-          justify-content: center;
-          gap: 64px;
-        }
-        
-        .team-member {
-          text-align: center;
-        }
-        
-        .team-avatar {
-          width: 80px;
-          height: 80px;
-          border-radius: 50%;
-          background: #F5F5F5;
-          margin: 0 auto 16px;
-          display: flex;
-          align-items: center;
-          justify-content: center;
-          font-size: 32px;
-        }
-        
-        .team-name {
-          font-weight: 600;
-          font-size: 16px;
-        }
-        
-        .team-role {
-          color: #666;
-          font-size: 14px;
-        }
-        
-        /* ============ CTA ============ */
-        .cta {
-          text-align: center;
-          max-width: 560px;
-          margin: 0 auto;
-        }
-        
-        .cta h2 {
-          font-size: 40px;
-          font-weight: 700;
-          letter-spacing: -1.5px;
-          margin-bottom: 16px;
-        }
-        
-        .cta > p {
-          color: #999;
-          font-size: 18px;
-          margin-bottom: 40px;
-          line-height: 1.6;
-        }
-        
-        .cta .email-form {
-          justify-content: center;
-        }
-        
-        /* ============ FOOTER ============ */
-        .footer {
-          padding: 32px 24px;
-          border-top: 1px solid #E5E5E5;
-        }
-        
-        .footer-inner {
-          max-width: 1200px;
-          margin: 0 auto;
-          display: flex;
-          justify-content: space-between;
-          align-items: center;
-          font-size: 13px;
-          color: #666;
-        }
-        
-        .footer-brand {
-          display: flex;
-          align-items: center;
-          gap: 8px;
-          font-weight: 500;
-        }
-        
-        .footer-logo {
-          font-size: 16px;
-        }
-        
-        .footer-copy {
-          color: #999;
-          font-weight: 400;
-          margin-left: 16px;
-        }
-        
-        .footer-links {
-          display: flex;
-          gap: 24px;
-        }
-        
-        .footer-links a {
-          color: #666;
-          text-decoration: none;
-        }
-        
-        .footer-links a:hover {
-          color: #111;
-        }
-        
-        /* ============ RESPONSIVE ============ */
-        @media (max-width: 1024px) {
-          .apps-grid, .domains-grid, .steps-grid {
-            grid-template-columns: repeat(2, 1fr);
-          }
-          
-          .problem-grid {
-            grid-template-columns: 1fr;
-            gap: 48px;
-          }
-          
-          .diagram-wrapper {
-            position: static;
-          }
-        }
-        
-        @media (max-width: 768px) {
-          .nav-links {
-            display: none;
-          }
-          
-          .nav-mobile-toggle {
-            display: block;
-          }
-          
-          .hero-title {
-            font-size: 44px;
-            letter-spacing: -1.5px;
-          }
-          
-          .hero-desc {
-            font-size: 17px;
-          }
-          
-          .section-header h2,
-          .problem-header h2,
-          .proof-header h2 {
-            font-size: 32px;
-          }
-          
-          .proof-stat-value {
-            font-size: 56px;
-          }
-          
-          .proof-stats {
-            gap: 24px;
-          }
-        }
-        
-        @media (max-width: 600px) {
-          .section {
-            padding: 80px 20px;
-          }
-          
-          .hero {
-            padding: 60px 20px 80px;
-          }
-          
-          .hero-title {
-            font-size: 36px;
-            letter-spacing: -1px;
-          }
-          
-          .apps-grid, .domains-grid, .steps-grid {
-            grid-template-columns: 1fr;
-            gap: 16px;
-          }
-          
-          .email-form {
-            flex-direction: column;
-          }
-          
-          .email-form input {
-            width: 100%;
-          }
-          
-          .email-form button {
-            width: 100%;
-            justify-content: center;
-          }
-          
-          .proof-stats {
-            flex-direction: column;
-            gap: 32px;
-          }
-          
-          .proof-vs {
-            display: none;
-          }
-          
-          .team-grid {
-            flex-direction: column;
-            gap: 32px;
-          }
-          
-          .footer-inner {
-            flex-direction: column;
-            gap: 16px;
-            text-align: center;
-          }
-          
-          .cta h2, .architecture h2, .team h2 {
-            font-size: 28px;
-          }
-          
-          .platform-badges {
-            justify-content: center;
-          }
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        a { transition: opacity 0.15s; }
+        a:hover { opacity: 0.7; }
+        @media (max-width: 900px) {
+          .grid-3 { grid-template-columns: 1fr !important; }
+          .grid-channels { grid-template-columns: repeat(2, 1fr) !important; }
+        }
+        @media (max-width: 800px) {
+          .hide-mobile { display: none !important; }
+          .grid-4 { grid-template-columns: 1fr 1fr !important; }
+          .grid-2 { grid-template-columns: 1fr !important; }
+          .hero-title { font-size: 36px !important; }
+        }
+        @media (max-width: 500px) {
+          .grid-4 { grid-template-columns: 1fr !important; }
+          .grid-channels { grid-template-columns: 1fr 1fr !important; }
+          .email-form { flex-direction: column; }
+          .email-form input, .email-form button { width: 100% !important; }
+          .stats-bar { flex-direction: column; gap: 16px !important; }
         }
       `}</style>
       
       {/* NAV */}
-      <nav className="nav">
-        <div className="nav-inner">
-          <a href="/" className="nav-logo">
-            <div className="nav-logo-mark">⬚</div>
-            <span>PhysForm</span>
+      <nav style={{
+        display: 'flex',
+        justifyContent: 'space-between',
+        alignItems: 'center',
+        padding: '20px 32px',
+        maxWidth: 1100,
+        margin: '0 auto',
+      }}>
+        <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
+          <span style={{ fontSize: 24 }}>⧆</span>
+          <span style={{ fontWeight: 600, fontSize: 17, letterSpacing: -0.3 }}>PhysForm</span>
+        </div>
+        
+        <div className="hide-mobile" style={{ display: 'flex', alignItems: 'center', gap: 32 }}>
+          <a href="#platforms" style={{ color: '#666', textDecoration: 'none', fontSize: 14, fontWeight: 500 }}>Platforms</a>
+          <a href="#validation" style={{ color: '#666', textDecoration: 'none', fontSize: 14 }}>Validation</a>
+          <a href="#how-it-works" style={{ color: '#666', textDecoration: 'none', fontSize: 14 }}>How It Works</a>
+          <a href="/PhysForm_Technical_White_Paper.html" style={{ color: '#666', textDecoration: 'none', fontSize: 14 }}>White Paper</a>
+          <a href="mailto:jake@physform.com" style={{
+            padding: '10px 18px',
+            background: '#111',
+            color: '#fff',
+            borderRadius: 8,
+            fontSize: 14,
+            textDecoration: 'none',
+          }}>
+            Partner With Us
           </a>
-          
-          <div className="nav-links">
-            <a href="#demo">Demo</a>
-            <a href="#how-it-works">How It Works</a>
-            <a href="#what-you-get">What You Get</a>
-            <a href="#applications">Applications</a>
-            <a href="/PhysForm_Technical_White_Paper.html">Research</a>
-            <a href="mailto:jake@physform.com" className="nav-cta">Contact</a>
-          </div>
-          
-          <button className="nav-mobile-toggle" onClick={() => setMobileNavOpen(true)}>
-            {Icons.menu}
-          </button>
         </div>
       </nav>
-      
-      {/* Mobile nav */}
-      <div className={`mobile-nav-overlay ${mobileNavOpen ? 'open' : ''}`} onClick={() => setMobileNavOpen(false)} />
-      <div className={`mobile-nav ${mobileNavOpen ? 'open' : ''}`}>
-        <button className="mobile-nav-close" onClick={() => setMobileNavOpen(false)}>
-          {Icons.close}
-        </button>
-        <div className="mobile-nav-links">
-          <a href="#demo" onClick={() => setMobileNavOpen(false)}>Demo</a>
-          <a href="#how-it-works" onClick={() => setMobileNavOpen(false)}>How It Works</a>
-          <a href="#what-you-get" onClick={() => setMobileNavOpen(false)}>What You Get</a>
-          <a href="#applications" onClick={() => setMobileNavOpen(false)}>Applications</a>
-          <a href="/PhysForm_Technical_White_Paper.html" onClick={() => setMobileNavOpen(false)}>Research</a>
-          <a href="mailto:jake@physform.com" onClick={() => setMobileNavOpen(false)}>Contact</a>
-        </div>
-      </div>
 
-      {/* HERO - THE PHYSICS REVEAL */}
-      <PhysicsReveal />
-      
-      {/* QUICK PITCH */}
-      <section className="section section-sm">
-        <div style={{ maxWidth: '800px', margin: '0 auto', textAlign: 'center' }}>
-          <p className="hero-platforms-label">Works with your stack</p>
-          <div className="platform-badges" style={{ justifyContent: 'center' }}>
-            {platforms.map(p => (
-              <span key={p.name} className="platform-badge">{p.name}</span>
+      {/* HERO - Enhanced */}
+      <section style={{ 
+        padding: '80px 32px 60px',
+        maxWidth: 1100,
+        margin: '0 auto',
+      }}>
+        <div style={{ maxWidth: 740 }}>
+          <p style={{ 
+            color: '#22c55e', 
+            fontSize: 13, 
+            fontWeight: 600, 
+            marginBottom: 20,
+            letterSpacing: 1,
+            textTransform: 'uppercase',
+          }}>
+            The Physics Layer for Indoor Spatial AI
+          </p>
+          
+          <h1 className="hero-title" style={{
+            fontSize: 52,
+            fontWeight: 700,
+            lineHeight: 1.1,
+            marginBottom: 28,
+            letterSpacing: -1.5,
+          }}>
+            Robots see geometry.<br />
+            <span style={{ color: '#22c55e' }}>PhysForm teaches them physics.</span>
+          </h1>
+          
+          <p style={{
+            fontSize: 20,
+            color: '#444',
+            marginBottom: 20,
+            maxWidth: 640,
+            lineHeight: 1.7,
+          }}>
+            We make buildings machine-readable — not just geometry, but RF propagation, thermal flow, acoustic absorption, and material physics.
+          </p>
+          
+          <p style={{
+            fontSize: 17,
+            color: '#666',
+            marginBottom: 40,
+            maxWidth: 600,
+            lineHeight: 1.7,
+          }}>
+            Physics-labeled synthetic environments at scale. Built on ASHRAE, ITU-R, and ASTM engineering standards.
+          </p>
+          
+          <EmailCapture />
+        </div>
+      </section>
+
+      {/* STATS BAR - New */}
+      <section style={{ 
+        padding: '0 32px 80px',
+        maxWidth: 1100,
+        margin: '0 auto',
+      }}>
+        <div className="stats-bar" style={{
+          display: 'flex',
+          justifyContent: 'flex-start',
+          gap: 48,
+          paddingTop: 40,
+          borderTop: '1px solid #eee',
+        }}>
+          {[
+            { value: '89', label: 'Materials' },
+            { value: '11', label: 'Physics Channels' },
+            { value: '19', label: 'Archetypes' },
+            { value: '56,000+', label: 'Lines Shipped' },
+          ].map((stat) => (
+            <div key={stat.label}>
+              <div style={{ fontSize: 28, fontWeight: 700, color: '#111', letterSpacing: -0.5 }}>{stat.value}</div>
+              <div style={{ fontSize: 13, color: '#888', marginTop: 4 }}>{stat.label}</div>
+            </div>
+          ))}
+        </div>
+      </section>
+
+      {/* WHY NOW? - New Section */}
+      <section style={{ 
+        padding: '100px 32px',
+        background: '#111',
+        color: '#fff',
+      }}>
+        <div style={{ maxWidth: 1100, margin: '0 auto' }}>
+          <div style={{ maxWidth: 800, marginBottom: 56 }}>
+            <h2 style={{ fontSize: 38, fontWeight: 700, marginBottom: 20, letterSpacing: -1 }}>
+              Indoor spatial AI is emerging.<br />
+              <span style={{ color: '#22c55e' }}>The physics layer is missing.</span>
+            </h2>
+            
+            <div className="grid-2" style={{
+              display: 'grid',
+              gridTemplateColumns: '1fr 1fr',
+              gap: 48,
+              marginTop: 48,
+            }}>
+              <div>
+                <h3 style={{ fontSize: 16, fontWeight: 600, marginBottom: 16, color: '#888', textTransform: 'uppercase', letterSpacing: 1 }}>
+                  The Gap
+                </h3>
+                <p style={{ color: '#aaa', fontSize: 15, lineHeight: 1.8, marginBottom: 16 }}>
+                  Outdoor AI has ImageNet, KITTI, Waymo Open.
+                </p>
+                <p style={{ color: '#fff', fontSize: 18, fontWeight: 600, marginBottom: 24 }}>
+                  Indoor AI has nothing.
+                </p>
+                <ul style={{ color: '#888', fontSize: 14, lineHeight: 2, listStyle: 'none' }}>
+                  <li>• No physics-labeled indoor datasets</li>
+                  <li>• No standard materials database</li>
+                  <li>• No RF/thermal/acoustic training data</li>
+                  <li>• No indoor world models</li>
+                </ul>
+              </div>
+              
+              <div>
+                <h3 style={{ fontSize: 16, fontWeight: 600, marginBottom: 16, color: '#888', textTransform: 'uppercase', letterSpacing: 1 }}>
+                  The Explosion
+                </h3>
+                <ul style={{ color: '#ccc', fontSize: 15, lineHeight: 2.2, listStyle: 'none' }}>
+                  <li>🤖 Humanoids entering factories <span style={{ color: '#666' }}>(Figure, 1X, Tesla Bot)</span></li>
+                  <li>🏥 Robots in hospitals, warehouses, homes</li>
+                  <li>🌐 Foundation models moving from words to worlds</li>
+                  <li>🏢 Digital twins need physics accuracy</li>
+                </ul>
+              </div>
+            </div>
+            
+            <div style={{
+              marginTop: 48,
+              padding: '28px 32px',
+              background: 'rgba(34,197,94,0.08)',
+              border: '1px solid rgba(34,197,94,0.2)',
+              borderRadius: 12,
+            }}>
+              <p style={{ fontSize: 18, color: '#fff', fontWeight: 500, marginBottom: 8 }}>
+                Indoor AI fails because all current training data is geometry-only.
+              </p>
+              <p style={{ fontSize: 16, color: '#22c55e', fontWeight: 600 }}>
+                PhysForm gives robots the missing layer.
+              </p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* THE PROBLEM / TOGGLE DEMO - Keep existing */}
+      <section style={{ 
+        padding: '100px 32px',
+        background: '#fafafa',
+      }}>
+        <div style={{ maxWidth: 1100, margin: '0 auto' }}>
+          <div style={{ maxWidth: 560, marginBottom: 56 }}>
+            <h2 style={{ fontSize: 36, fontWeight: 700, marginBottom: 16, letterSpacing: -1 }}>
+              Geometry isn't physics.
+            </h2>
+            <p style={{ color: '#666', fontSize: 17, lineHeight: 1.7 }}>
+              Your simulation knows where walls are. It doesn't know what those walls do to RF signals, 
+              heat transfer, or sound. That's the data gap we fill.
+            </p>
+          </div>
+          
+          <div className="grid-2" style={{
+            display: 'grid',
+            gridTemplateColumns: '1fr 1fr',
+            gap: 64,
+            alignItems: 'center',
+          }}>
+            <div>
+              <BuildingDiagram showPhysics={showPhysics} />
+              <div style={{ marginTop: 16, display: 'flex', gap: 12 }}>
+                <button
+                  onClick={() => setShowPhysics(false)}
+                  style={{
+                    padding: '10px 18px',
+                    background: !showPhysics ? '#111' : '#fff',
+                    color: !showPhysics ? '#fff' : '#666',
+                    border: '1px solid #ddd',
+                    borderRadius: 8,
+                    fontSize: 13,
+                    fontWeight: 500,
+                    cursor: 'pointer',
+                  }}
+                >
+                  Geometry Only
+                </button>
+                <button
+                  onClick={() => setShowPhysics(true)}
+                  style={{
+                    padding: '10px 18px',
+                    background: showPhysics ? '#111' : '#fff',
+                    color: showPhysics ? '#fff' : '#666',
+                    border: '1px solid #ddd',
+                    borderRadius: 8,
+                    fontSize: 13,
+                    fontWeight: 500,
+                    cursor: 'pointer',
+                  }}
+                >
+                  + Physics Labels
+                </button>
+              </div>
+            </div>
+            
+            <div>
+              <h3 style={{ fontSize: 22, fontWeight: 600, marginBottom: 16 }}>
+                {showPhysics ? "Now your AI understands the building." : "What your simulation sees today."}
+              </h3>
+              <p style={{ color: '#666', marginBottom: 24, lineHeight: 1.7 }}>
+                {showPhysics 
+                  ? "RF attenuation per material. Signal dead zones mapped. Thermal boundaries labeled. This is physics-informed training data."
+                  : "Walls, doors, floors. Geometry tells you where things are—but not what they do to signals, heat, or sound."}
+              </p>
+              
+              {showPhysics && (
+                <div style={{ 
+                  padding: '20px', 
+                  background: '#fff', 
+                  borderRadius: 10,
+                  border: '1px solid #e5e5e5',
+                }}>
+                  <div style={{ fontSize: 12, color: '#999', marginBottom: 12, textTransform: 'uppercase', letterSpacing: 0.5 }}>Material physics (ITU-R / ASHRAE)</div>
+                  <div style={{ fontFamily: 'monospace', fontSize: 13, color: '#333', lineHeight: 1.8 }}>
+                    <div><span style={{ color: '#999' }}>concrete:</span> rf_loss=12dB, k=1.7 W/mK</div>
+                    <div><span style={{ color: '#999' }}>steel_frame:</span> rf_loss=45dB, k=50 W/mK</div>
+                    <div><span style={{ color: '#999' }}>drywall:</span> rf_loss=3dB, k=0.16 W/mK</div>
+                  </div>
+                </div>
+              )}
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* PHYSICS CHANNELS GRID - New Section */}
+      <section id="channels" style={{ 
+        padding: '100px 32px',
+        background: '#0a0a0a',
+        color: '#fff',
+      }}>
+        <div style={{ maxWidth: 1100, margin: '0 auto' }}>
+          <div style={{ textAlign: 'center', marginBottom: 56 }}>
+            <h2 style={{ fontSize: 36, fontWeight: 700, marginBottom: 16, letterSpacing: -1 }}>
+              11 Physics Channels. Real Engineering Standards.
+            </h2>
+            <p style={{ color: '#888', fontSize: 17, maxWidth: 560, margin: '0 auto', lineHeight: 1.7 }}>
+              Every material property sourced from peer-reviewed engineering standards.
+            </p>
+          </div>
+          
+          <div className="grid-channels" style={{
+            display: 'grid',
+            gridTemplateColumns: 'repeat(4, 1fr)',
+            gap: 16,
+            marginBottom: 40,
+          }}>
+            <PhysicsChannelCard name="RF Permittivity" standard="ITU-R P.2040" icon="📡" />
+            <PhysicsChannelCard name="RF Conductivity" standard="ITU-R P.2040" icon="⚡" />
+            <PhysicsChannelCard name="RF Penetration" standard="ITU-R P.2040" icon="📶" />
+            <PhysicsChannelCard name="Thermal Conductivity" standard="ASHRAE" icon="🌡️" />
+            <PhysicsChannelCard name="Thermal Resistance" standard="ASHRAE" icon="🔥" />
+            <PhysicsChannelCard name="Specific Heat" standard="ASHRAE" icon="♨️" />
+            <PhysicsChannelCard name="Density" standard="ASTM" icon="⚖️" />
+            <PhysicsChannelCard name="Static Friction" standard="Engineering" icon="🦶" />
+            <PhysicsChannelCard name="Dynamic Friction" standard="Engineering" icon="🛞" />
+            <PhysicsChannelCard name="Acoustic Absorption" standard="ASTM C423" icon="🔊" />
+            <PhysicsChannelCard name="LIDAR Reflectance" standard="Measured" icon="🔴" />
+          </div>
+          
+          <div style={{
+            textAlign: 'center',
+            padding: '20px 32px',
+            background: 'rgba(34,197,94,0.1)',
+            border: '1px solid rgba(34,197,94,0.2)',
+            borderRadius: 10,
+            display: 'inline-flex',
+            gap: 24,
+            margin: '0 auto',
+            width: 'fit-content',
+          }}>
+            <span style={{ color: '#22c55e', fontWeight: 600, fontSize: 14 }}>Built on engineering standards:</span>
+            <span style={{ color: '#888', fontSize: 14 }}>ASHRAE • ITU-R • ASTM</span>
+          </div>
+        </div>
+      </section>
+
+      {/* PRODUCT SUITE - New */}
+      <section id="how-it-works" style={{ padding: '100px 32px' }}>
+        <div style={{ maxWidth: 1100, margin: '0 auto' }}>
+          <div style={{ maxWidth: 600, marginBottom: 56 }}>
+            <p style={{ 
+              color: '#22c55e', 
+              fontSize: 13, 
+              fontWeight: 600, 
+              marginBottom: 16,
+              letterSpacing: 1,
+              textTransform: 'uppercase',
+            }}>
+              Product Suite
+            </p>
+            <h2 style={{ fontSize: 36, fontWeight: 700, marginBottom: 16, letterSpacing: -1 }}>
+              Everything you need.<br />Nothing you don't.
+            </h2>
+            <p style={{ color: '#666', fontSize: 17, lineHeight: 1.7 }}>
+              Three components that work together or standalone. All built on the same physics standard.
+            </p>
+          </div>
+          
+          <div className="grid-3" style={{
+            display: 'grid',
+            gridTemplateColumns: 'repeat(3, 1fr)',
+            gap: 32,
+          }}>
+            {/* Synthetic Data Pipeline */}
+            <div style={{
+              padding: '36px 28px',
+              background: '#fafafa',
+              borderRadius: 16,
+              border: '1px solid #eee',
+            }}>
+              <div style={{ fontSize: 28, marginBottom: 16 }}>🏗️</div>
+              <h3 style={{ fontSize: 20, fontWeight: 700, marginBottom: 16 }}>Synthetic Data Pipeline</h3>
+              <p style={{ color: '#666', fontSize: 14, lineHeight: 1.7, marginBottom: 20 }}>
+                Physics-labeled building datasets at scale.
+              </p>
+              <ul style={{ color: '#555', fontSize: 13, lineHeight: 2, listStyle: 'none', marginBottom: 20 }}>
+                <li>• 20+ building archetypes</li>
+                <li>• 89 physics-labeled materials</li>
+                <li>• ASHRAE, ITU-R, ASTM sourced</li>
+                <li>• 1,000+ buildings/hour</li>
+                <li>• USD, HDF5, voxel export</li>
+              </ul>
+              <div style={{ 
+                fontSize: 12, 
+                color: '#22c55e', 
+                fontWeight: 600, 
+                textTransform: 'uppercase',
+                letterSpacing: 0.5,
+                borderTop: '1px solid #eee',
+                paddingTop: 16,
+              }}>
+                Purpose: Large-scale physics-grounded training environments
+              </div>
+            </div>
+            
+            {/* 3D UNet Encoder */}
+            <div style={{
+              padding: '36px 28px',
+              background: '#fafafa',
+              borderRadius: 16,
+              border: '1px solid #eee',
+            }}>
+              <div style={{ fontSize: 28, marginBottom: 16 }}>🧠</div>
+              <h3 style={{ fontSize: 20, fontWeight: 700, marginBottom: 16 }}>3D UNet Encoder</h3>
+              <p style={{ color: '#666', fontSize: 14, lineHeight: 1.7, marginBottom: 20 }}>
+                Foundation model that learns geometry → physics.
+              </p>
+              <ul style={{ color: '#555', fontSize: 13, lineHeight: 2, listStyle: 'none', marginBottom: 20 }}>
+                <li>• Input: geometry (48³ voxels)</li>
+                <li>• Output: 11 physics channels</li>
+                <li>• RMSE: 0.027 validation</li>
+                <li>• 9B+ labeled voxels trained</li>
+                <li>• ONNX + Python SDK + REST</li>
+              </ul>
+              <div style={{ 
+                fontSize: 12, 
+                color: '#22c55e', 
+                fontWeight: 600, 
+                textTransform: 'uppercase',
+                letterSpacing: 0.5,
+                borderTop: '1px solid #eee',
+                paddingTop: 16,
+              }}>
+                Purpose: Predict physics from any geometry/BIM
+              </div>
+            </div>
+            
+            {/* Platform Integrations */}
+            <div style={{
+              padding: '36px 28px',
+              background: '#fafafa',
+              borderRadius: 16,
+              border: '1px solid #eee',
+            }}>
+              <div style={{ fontSize: 28, marginBottom: 16 }}>🔌</div>
+              <h3 style={{ fontSize: 20, fontWeight: 700, marginBottom: 16 }}>Platform Integrations</h3>
+              <p style={{ color: '#666', fontSize: 14, lineHeight: 1.7, marginBottom: 20 }}>
+                Native tools for every major simulation engine.
+              </p>
+              <ul style={{ color: '#555', fontSize: 13, lineHeight: 2, listStyle: 'none', marginBottom: 20 }}>
+                <li>• Isaac Sim (8,500+ lines)</li>
+                <li>• Unity Editor (5,400+ lines)</li>
+                <li>• Unreal Plugin (4,200+ lines)</li>
+                <li>• ROS2 services</li>
+                <li>• REST API + MATLAB</li>
+              </ul>
+              <div style={{ 
+                fontSize: 12, 
+                color: '#22c55e', 
+                fontWeight: 600, 
+                textTransform: 'uppercase',
+                letterSpacing: 0.5,
+                borderTop: '1px solid #eee',
+                paddingTop: 16,
+              }}>
+                Purpose: Physics on platforms you already use
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* VALIDATION - Updated Stats */}
+      <section id="validation" style={{ padding: '100px 32px', background: '#111', color: '#fff' }}>
+        <div style={{ maxWidth: 1100, margin: '0 auto' }}>
+          <div style={{ textAlign: 'center', marginBottom: 64 }}>
+            <h2 style={{ fontSize: 36, fontWeight: 700, marginBottom: 16, letterSpacing: -1 }}>
+              Statistically validated.
+            </h2>
+            <p style={{ color: '#888', fontSize: 17, maxWidth: 600, margin: '0 auto', lineHeight: 1.7 }}>
+              Rigorous methodology. Statistically significant results across 200 training runs.
+            </p>
+          </div>
+          
+          {/* Main result highlight */}
+          <div style={{
+            textAlign: 'center',
+            marginBottom: 48,
+            padding: '40px',
+            background: 'rgba(34,197,94,0.08)',
+            border: '1px solid rgba(34,197,94,0.2)',
+            borderRadius: 16,
+          }}>
+            <div style={{ fontSize: 56, fontWeight: 700, color: '#22c55e', marginBottom: 12 }}>+0.93 dBm</div>
+            <div style={{ color: '#fff', fontSize: 18, marginBottom: 20 }}>Physics-trained agents maintain better signal</div>
+            <div style={{ 
+              display: 'flex', 
+              justifyContent: 'center', 
+              gap: 32, 
+              flexWrap: 'wrap',
+              color: '#888', 
+              fontSize: 14,
+            }}>
+              <span>p &lt; 0.000001</span>
+              <span>•</span>
+              <span>Cohen's d = 0.60</span>
+              <span>•</span>
+              <span>Physics wins 72/100 pairs</span>
+            </div>
+          </div>
+          
+          {/* Two-column layout for detailed results */}
+          <div className="grid-2" style={{
+            display: 'grid',
+            gridTemplateColumns: '1fr 1fr',
+            gap: 32,
+            maxWidth: 800,
+            margin: '0 auto 48px',
+          }}>
+            {/* Encoder accuracy */}
+            <div style={{ 
+              padding: '32px',
+              background: 'rgba(255,255,255,0.05)', 
+              borderRadius: 12, 
+              border: '1px solid rgba(255,255,255,0.1)',
+              textAlign: 'center',
+            }}>
+              <div style={{ fontSize: 42, fontWeight: 700, color: '#fff', marginBottom: 8 }}>r = 0.74</div>
+              <div style={{ color: '#888', fontSize: 14, marginBottom: 16 }}>encoder vs ground truth</div>
+              <div style={{ fontSize: 12, color: '#555', lineHeight: 1.6 }}>
+                10 buildings · 5 archetypes<br/>
+                Office 0.88 · School 0.85 · Restaurant 0.76
+              </div>
+            </div>
+            
+            {/* Training methodology */}
+            <div style={{ 
+              padding: '32px',
+              background: 'rgba(255,255,255,0.05)', 
+              borderRadius: 12, 
+              border: '1px solid rgba(255,255,255,0.1)',
+              textAlign: 'center',
+            }}>
+              <div style={{ fontSize: 42, fontWeight: 700, color: '#fff', marginBottom: 8 }}>200</div>
+              <div style={{ color: '#888', fontSize: 14, marginBottom: 16 }}>training runs evaluated</div>
+              <div style={{ fontSize: 12, color: '#555', lineHeight: 1.6 }}>
+                100 paired evaluations<br/>
+                Physics vs baseline, same conditions
+              </div>
+            </div>
+          </div>
+          
+          <p style={{ textAlign: 'center', color: '#555', fontSize: 13, maxWidth: 600, margin: '0 auto' }}>
+            Validated across RF, friction, thermal, and acoustic domains. 
+            Isaac Sim demonstrations available for qualified partners.
+          </p>
+        </div>
+      </section>
+
+      {/* PLATFORM INTEGRATIONS */}
+      <section id="platforms" style={{ padding: '100px 32px', background: '#fafafa' }}>
+        <div style={{ maxWidth: 1100, margin: '0 auto' }}>
+          <div style={{ textAlign: 'center', marginBottom: 64 }}>
+            <p style={{ 
+              color: '#22c55e', 
+              fontSize: 13, 
+              fontWeight: 600, 
+              marginBottom: 16,
+              letterSpacing: 1,
+              textTransform: 'uppercase',
+            }}>
+              Platform Integrations
+            </p>
+            <h2 style={{ fontSize: 42, fontWeight: 700, marginBottom: 20, letterSpacing: -1.5, color: '#111' }}>
+              One physics standard.<br />Every major platform.
+            </h2>
+            <p style={{ color: '#666', fontSize: 18, maxWidth: 600, margin: '0 auto', lineHeight: 1.7 }}>
+              Native wall builders for each ecosystem. Draw physics-labeled buildings directly in your simulation environment.
+            </p>
+          </div>
+          
+          {/* Three platform cards */}
+          <div className="grid-3" style={{
+            display: 'grid',
+            gridTemplateColumns: 'repeat(3, 1fr)',
+            gap: 24,
+            marginBottom: 48,
+          }}>
+            {/* NVIDIA Isaac Sim */}
+            <div style={{
+              background: '#fff',
+              border: '2px solid #76b900',
+              borderRadius: 16,
+              padding: '40px 32px',
+              textAlign: 'center',
+              position: 'relative',
+              overflow: 'hidden',
+            }}>
+              <div style={{ 
+                fontSize: 14, 
+                fontWeight: 700, 
+                color: '#76b900',
+                letterSpacing: 2,
+                marginBottom: 16,
+              }}>
+                NVIDIA
+              </div>
+              <h3 style={{ fontSize: 24, fontWeight: 700, marginBottom: 12, color: '#111' }}>Isaac Sim</h3>
+              <p style={{ color: '#666', fontSize: 14, marginBottom: 24, lineHeight: 1.6 }}>
+                Omniverse extension with full physics metadata. USD export, real-time visualization, Isaac Lab compatible.
+              </p>
+              <div style={{
+                display: 'inline-block',
+                padding: '10px 20px',
+                background: 'rgba(118,185,0,0.1)',
+                borderRadius: 8,
+                fontSize: 13,
+                fontWeight: 600,
+                color: '#76b900',
+              }}>
+                8,500+ Lines · Production Ready
+              </div>
+            </div>
+            
+            {/* Unity */}
+            <div style={{
+              background: '#fff',
+              border: '2px solid #111',
+              borderRadius: 16,
+              padding: '40px 32px',
+              textAlign: 'center',
+              position: 'relative',
+              overflow: 'hidden',
+            }}>
+              <div style={{ 
+                fontSize: 14, 
+                fontWeight: 700, 
+                color: '#111',
+                letterSpacing: 2,
+                marginBottom: 16,
+              }}>
+                UNITY
+              </div>
+              <h3 style={{ fontSize: 24, fontWeight: 700, marginBottom: 12, color: '#111' }}>Editor Tools</h3>
+              <p style={{ color: '#666', fontSize: 14, marginBottom: 24, lineHeight: 1.6 }}>
+                Custom editor window with material palette. Full physics channel support. Unity Robotics Hub compatible.
+              </p>
+              <div style={{
+                display: 'inline-block',
+                padding: '10px 20px',
+                background: '#f5f5f5',
+                borderRadius: 8,
+                fontSize: 13,
+                fontWeight: 600,
+                color: '#111',
+              }}>
+                5,400+ Lines · Production Ready
+              </div>
+            </div>
+            
+            {/* Unreal */}
+            <div style={{
+              background: '#fff',
+              border: '2px solid #0094ff',
+              borderRadius: 16,
+              padding: '40px 32px',
+              textAlign: 'center',
+              position: 'relative',
+              overflow: 'hidden',
+            }}>
+              <div style={{ 
+                fontSize: 14, 
+                fontWeight: 700, 
+                color: '#0094ff',
+                letterSpacing: 2,
+                marginBottom: 16,
+              }}>
+                UNREAL
+              </div>
+              <h3 style={{ fontSize: 24, fontWeight: 700, marginBottom: 12, color: '#111' }}>Engine Plugin</h3>
+              <p style={{ color: '#666', fontSize: 14, marginBottom: 24, lineHeight: 1.6 }}>
+                Blueprint-friendly editor plugin. Physics metadata in Data Assets. UE5 simulation ready.
+              </p>
+              <div style={{
+                display: 'inline-block',
+                padding: '10px 20px',
+                background: 'rgba(0,148,255,0.1)',
+                borderRadius: 8,
+                fontSize: 13,
+                fontWeight: 600,
+                color: '#0094ff',
+              }}>
+                4,200+ Lines · Production Ready
+              </div>
+            </div>
+          </div>
+          
+          {/* Additional platforms */}
+          <div style={{ textAlign: 'center', marginBottom: 32 }}>
+            <div style={{ display: 'flex', flexWrap: 'wrap', gap: 12, justifyContent: 'center' }}>
+              {['ROS 2', 'Python SDK', 'REST API', 'MATLAB'].map(p => (
+                <span key={p} style={{
+                  padding: '10px 18px',
+                  background: '#fff',
+                  border: '1px solid #ddd',
+                  borderRadius: 8,
+                  fontSize: 14,
+                  color: '#666',
+                }}>
+                  {p}
+                </span>
+              ))}
+            </div>
+          </div>
+          
+          <div style={{
+            textAlign: 'center',
+            padding: '24px 32px',
+            background: '#fff',
+            borderRadius: 12,
+            border: '1px solid #eee',
+          }}>
+            <p style={{ color: '#888', fontSize: 15, marginBottom: 4 }}>
+              Same physics standard. Same material library. Same 11 channels.
+            </p>
+            <p style={{ color: '#111', fontSize: 17, fontWeight: 600 }}>
+              We're platform-agnostic. The physics layer your stack is missing.
+            </p>
+          </div>
+        </div>
+      </section>
+
+      {/* NVIDIA FIT - New Strategic Section */}
+      <section style={{ padding: '100px 32px', background: '#0a0a0a' }}>
+        <div style={{ maxWidth: 900, margin: '0 auto' }}>
+          <div style={{ textAlign: 'center', marginBottom: 56 }}>
+            <p style={{ 
+              color: '#76b900', 
+              fontSize: 13, 
+              fontWeight: 600, 
+              marginBottom: 16,
+              letterSpacing: 1,
+              textTransform: 'uppercase',
+            }}>
+              For NVIDIA Ecosystem Partners
+            </p>
+            <h2 style={{ fontSize: 36, fontWeight: 700, marginBottom: 20, letterSpacing: -1, color: '#fff' }}>
+              The missing layer in the NVIDIA robotics stack.
+            </h2>
+          </div>
+          
+          {/* What NVIDIA has vs what's missing */}
+          <div className="grid-2" style={{
+            display: 'grid',
+            gridTemplateColumns: '1fr 1fr',
+            gap: 32,
+            marginBottom: 48,
+          }}>
+            <div style={{
+              padding: '32px',
+              background: 'rgba(255,255,255,0.03)',
+              border: '1px solid rgba(255,255,255,0.08)',
+              borderRadius: 12,
+            }}>
+              <h3 style={{ fontSize: 14, fontWeight: 600, marginBottom: 20, color: '#76b900', textTransform: 'uppercase', letterSpacing: 1 }}>
+                NVIDIA Has
+              </h3>
+              <ul style={{ color: '#888', fontSize: 15, lineHeight: 2.2, listStyle: 'none' }}>
+                <li>✓ Rendering <span style={{ color: '#555' }}>(RTX, Omniverse)</span></li>
+                <li>✓ Simulation <span style={{ color: '#555' }}>(PhysX, Isaac Sim)</span></li>
+                <li>✓ Robotics <span style={{ color: '#555' }}>(Isaac, Jetson)</span></li>
+                <li>✓ World models <span style={{ color: '#555' }}>(Cosmos)</span></li>
+              </ul>
+            </div>
+            
+            <div style={{
+              padding: '32px',
+              background: 'rgba(34,197,94,0.08)',
+              border: '1px solid rgba(34,197,94,0.2)',
+              borderRadius: 12,
+            }}>
+              <h3 style={{ fontSize: 14, fontWeight: 600, marginBottom: 20, color: '#22c55e', textTransform: 'uppercase', letterSpacing: 1 }}>
+                NVIDIA Needs
+              </h3>
+              <ul style={{ color: '#fff', fontSize: 15, lineHeight: 2.2, listStyle: 'none' }}>
+                <li>→ Physics-labeled indoor datasets</li>
+                <li>→ Standards-grounded material properties</li>
+                <li>→ RF/thermal/acoustic training data</li>
+                <li>→ Indoor world model foundation</li>
+              </ul>
+            </div>
+          </div>
+          
+          {/* Stack diagram */}
+          <div style={{
+            background: 'rgba(255,255,255,0.02)',
+            border: '1px solid rgba(255,255,255,0.08)',
+            borderRadius: 12,
+            overflow: 'hidden',
+            fontSize: 14,
+            marginBottom: 32,
+          }}>
+            {[
+              { label: 'YOUR APPLICATION', detail: 'Robotics / AR / Digital Twin', highlight: false },
+              { label: 'PHYSFORM', detail: 'RF · Thermal · Acoustic · Friction · Density', highlight: true },
+              { label: 'SIMULATION ENGINE', detail: 'Isaac Sim / Unity / Unreal', highlight: false },
+              { label: 'BUILDING GEOMETRY', detail: 'BIM / USD / Floor Plans', highlight: false },
+            ].map((row, i) => (
+              <div key={row.label} style={{ 
+                padding: '20px 28px', 
+                borderBottom: i < 3 ? '1px solid rgba(255,255,255,0.08)' : 'none',
+                background: row.highlight ? '#22c55e' : 'transparent',
+                display: 'flex',
+                justifyContent: 'space-between',
+                alignItems: 'center',
+                flexWrap: 'wrap',
+                gap: 8,
+              }}>
+                <span style={{ 
+                  fontFamily: 'monospace',
+                  fontWeight: row.highlight ? 700 : 400,
+                  color: row.highlight ? '#fff' : '#666',
+                  fontSize: 13,
+                }}>
+                  {row.label}
+                </span>
+                <span style={{ color: row.highlight ? 'rgba(255,255,255,0.9)' : '#555', fontSize: 13 }}>{row.detail}</span>
+              </div>
             ))}
           </div>
-          <div style={{ marginTop: '40px' }}>
-            <EmailCapture />
+          
+          <div style={{
+            textAlign: 'center',
+            padding: '24px 32px',
+            background: 'rgba(118,185,0,0.1)',
+            border: '1px solid rgba(118,185,0,0.2)',
+            borderRadius: 12,
+          }}>
+            <p style={{ color: '#fff', fontSize: 17, fontWeight: 500 }}>
+              PhysForm makes Isaac Sim dramatically more valuable<br />
+              <span style={{ color: '#76b900' }}>by enabling physics-aware robots.</span>
+            </p>
           </div>
         </div>
       </section>
 
       {/* APPLICATIONS */}
-      <section id="applications" className="section">
-        <div className="section-header">
-          <h2>One physics layer. Many applications.</h2>
-          <p>
-            Any system that operates indoors benefits from understanding building physics. We provide the data layer that makes this possible.
-          </p>
-        </div>
-        
-        <div className="apps-grid">
-          {[
-            { icon: 'cpu', title: 'Robotics', desc: 'Simulation-trained robots with physics-aware navigation priors.' },
-            { icon: 'glasses', title: 'AR / VR', desc: 'Pre-train spatial computing models to handle RF-blocking materials.' },
-            { icon: 'thermometer', title: 'Smart Buildings', desc: 'Train HVAC optimization models on physics-accurate building data.' },
-            { icon: 'wifi', title: 'Network Planning', desc: 'Coverage prediction trained on standards-based material attenuation.' },
-          ].map((app) => (
-            <div key={app.title} className="app-card">
-              <div className="app-card-icon">{Icons[app.icon]}</div>
-              <h3>{app.title}</h3>
-              <p>{app.desc}</p>
-            </div>
-          ))}
-        </div>
-      </section>
-
-      {/* PROOF */}
-      <section className="section section-full section-dark">
-        <div className="container">
-          <div className="proof-header">
-            <h2>Simulation-validated results.</h2>
-            <p>
-              Our encoder predicts physics accurately in simulation. Physics-aware training improves robot navigation. All results from NVIDIA Isaac Sim testing.
+      <section id="applications" style={{ padding: '100px 32px', background: '#fafafa' }}>
+        <div style={{ maxWidth: 1100, margin: '0 auto' }}>
+          <div style={{ maxWidth: 560, marginBottom: 56 }}>
+            <h2 style={{ fontSize: 36, fontWeight: 700, marginBottom: 16, letterSpacing: -1 }}>
+              One physics layer. Many applications.
+            </h2>
+            <p style={{ color: '#666', fontSize: 17, lineHeight: 1.7 }}>
+              Any system that operates indoors benefits from understanding building physics.
             </p>
           </div>
           
-          {/* Encoder Accuracy Hero */}
-          <div style={{ textAlign: 'center', marginBottom: '48px' }}>
-            <div style={{ display: 'inline-flex', alignItems: 'center', gap: '12px', padding: '16px 32px', background: 'rgba(34, 197, 94, 0.1)', borderRadius: '12px', border: '1px solid rgba(34, 197, 94, 0.2)' }}>
-              <span style={{ fontSize: '32px', fontWeight: '700', color: '#22C55E' }}>r = 0.74</span>
-              <span style={{ color: '#999', fontSize: '14px' }}>encoder ↔ ground truth physics</span>
-            </div>
-          </div>
-          
-          <div className="proof-stats">
-            <div className="proof-stat">
-              <div className="proof-stat-value highlight">73%</div>
-              <div className="proof-stat-label">Physics-trained</div>
-            </div>
-            <div className="proof-vs">vs</div>
-            <div className="proof-stat">
-              <div className="proof-stat-value muted">52%</div>
-              <div className="proof-stat-label">Geometry only</div>
-            </div>
-          </div>
-          
-          <div className="domains-grid">
+          <div className="grid-4" style={{
+            display: 'grid',
+            gridTemplateColumns: 'repeat(4, 1fr)',
+            gap: 24,
+          }}>
             {[
-              { value: '45%', metric: 'fewer signal drops', domain: 'RF', color: '#3B82F6' },
-              { value: '24%', metric: 'faster navigation', domain: 'Friction', color: '#22C55E' },
-              { value: '79%', metric: 'fewer violations', domain: 'Acoustic', color: '#A855F7' },
-              { value: '100%', metric: 'vs 0% baseline', domain: 'Thermal', color: '#F97316' },
-            ].map(stat => (
-              <div key={stat.domain} className="domain-card">
-                <div className="domain-label" style={{ color: stat.color }}>{stat.domain}</div>
-                <div className="domain-value">{stat.value}</div>
-                <div className="domain-metric">{stat.metric}</div>
+              { title: 'Robotics', desc: 'Robots that know where signals fail before deployment.' },
+              { title: 'AR / VR', desc: 'Spatial computing that handles RF-blocking materials.' },
+              { title: 'Smart Buildings', desc: 'HVAC optimization with real thermal boundaries.' },
+              { title: 'Network Planning', desc: 'Coverage prediction based on material attenuation.' },
+            ].map((app) => (
+              <div key={app.title} style={{
+                padding: '28px 24px',
+                background: '#fff',
+                borderRadius: 12,
+                border: '1px solid #e5e5e5',
+              }}>
+                <h3 style={{ fontSize: 17, fontWeight: 600, marginBottom: 10 }}>{app.title}</h3>
+                <p style={{ fontSize: 14, color: '#666', lineHeight: 1.6 }}>{app.desc}</p>
               </div>
             ))}
           </div>
+        </div>
+      </section>
+
+      {/* FOUNDER STORY - New Section */}
+      <section id="founder" style={{ padding: '100px 32px', background: '#fff' }}>
+        <div style={{ maxWidth: 800, margin: '0 auto' }}>
+          <h2 style={{ fontSize: 32, fontWeight: 700, marginBottom: 48, textAlign: 'center', letterSpacing: -0.5 }}>
+            Built by someone who lived in both worlds.
+          </h2>
           
-          {/* Building Type Accuracy */}
-          <div style={{ marginTop: '48px', textAlign: 'center' }}>
-            <p style={{ color: '#999', fontSize: '13px', marginBottom: '16px', textTransform: 'uppercase', letterSpacing: '0.5px' }}>Encoder accuracy by building type</p>
-            <div style={{ display: 'flex', justifyContent: 'center', gap: '12px', flexWrap: 'wrap' }}>
-              {[
-                { type: 'Office', corr: '88%' },
-                { type: 'School', corr: '85%' },
-                { type: 'Restaurant', corr: '76%' },
-                { type: 'Residential', corr: '70%' },
-                { type: 'Retail', corr: '52%' },
-              ].map(b => (
-                <div key={b.type} style={{ padding: '12px 20px', background: 'rgba(255,255,255,0.05)', borderRadius: '8px', border: '1px solid rgba(255,255,255,0.1)' }}>
-                  <div style={{ fontSize: '20px', fontWeight: '600', color: '#FFF' }}>{b.corr}</div>
-                  <div style={{ fontSize: '12px', color: '#666' }}>{b.type}</div>
+          <div style={{
+            padding: '48px',
+            background: '#fafafa',
+            borderRadius: 16,
+            border: '1px solid #eee',
+          }}>
+            <p style={{ fontSize: 19, color: '#333', lineHeight: 1.8, marginBottom: 24, fontWeight: 500 }}>
+              PhysForm exists because architectural data consistently failed in simulation.
+            </p>
+            
+            <p style={{ fontSize: 16, color: '#555', lineHeight: 1.9, marginBottom: 24 }}>
+              Licensed architect. 10 years at MathWorks building simulation tools. Worked on real estate 
+              construction projects, collaborated across engineering teams, and spent years trying to bridge 
+              the gap between buildings and simulation.
+            </p>
+            
+            <p style={{ fontSize: 16, color: '#555', lineHeight: 1.9, marginBottom: 28 }}>
+              The realization: the whole industry needs physics-labeled indoor environments. 
+              Not just MathWorks. Not just one platform. <strong style={{ color: '#111' }}>Everyone building indoor AI.</strong>
+            </p>
+            
+            <p style={{ fontSize: 20, color: '#22c55e', fontWeight: 700, marginBottom: 32 }}>
+              So I built it.
+            </p>
+            
+            <div style={{ 
+              borderTop: '1px solid #e5e5e5', 
+              paddingTop: 24,
+              display: 'flex',
+              alignItems: 'center',
+              gap: 20,
+            }}>
+              <div style={{
+                width: 56,
+                height: 56,
+                borderRadius: '50%',
+                background: '#111',
+                display: 'flex',
+                alignItems: 'center',
+                justifyContent: 'center',
+                color: '#fff',
+                fontSize: 20,
+                fontWeight: 700,
+              }}>
+                JB
+              </div>
+              <div>
+                <div style={{ fontWeight: 600, fontSize: 16, color: '#111' }}>Jake Bienkiewicz</div>
+                <div style={{ fontSize: 14, color: '#666', marginTop: 2 }}>
+                  Licensed Architect (MA) · 10 years MathWorks · Founder
                 </div>
-              ))}
-            </div>
-          </div>
-          
-          <p className="proof-footer">
-            All results statistically significant (p &lt; 0.001). Tested across 10 diverse buildings in NVIDIA Isaac Sim.
-          </p>
-        </div>
-      </section>
-
-      {/* 3D BUILDING MODELER (Desktop Only) */}
-      {!isMobile && <ModelerSection />}
-
-      {/* UNIFIED 3D DEMO - Hero Demo (Desktop Only) */}
-      {!isMobile && (
-      <section id="demo" className="section section-dark">
-        <div className="container">
-          <div className="section-header" style={{ textAlign: 'center', maxWidth: '700px', margin: '0 auto 48px' }}>
-            <h2 style={{ color: '#FFF' }}>See the difference in action.</h2>
-            <p style={{ color: '#999' }}>
-              Watch two robots race through a building. One understands physics—RF dead zones, material attenuation, signal propagation. The other only sees geometry. Watch what happens when the geometry-only robot tries to cut through the concrete core.
-            </p>
-          </div>
-          <Suspense fallback={
-            <div style={{ height: '600px', display: 'flex', alignItems: 'center', justifyContent: 'center', background: 'rgba(255,255,255,0.05)', borderRadius: '12px' }}>
-              <div style={{ color: '#666', fontSize: '14px' }}>Loading 3D demo...</div>
-            </div>
-          }>
-            <UnifiedDemo className="h-[600px]" />
-          </Suspense>
-        </div>
-      </section>
-      )}
-
-      {/* 3D PHYSICS VISUALIZATION - Volumetric View (Desktop Only) */}
-      {!isMobile && (
-      <section className="section section-gray">
-        <div className="container">
-          <div className="section-header" style={{ textAlign: 'center', maxWidth: '700px', margin: '0 auto 48px' }}>
-            <h2>Volumetric physics visualization.</h2>
-            <p>
-              Explore RF propagation, thermal gradients, and acoustic fields in 3D. Toggle between physics channels. This is what your AI sees.
-            </p>
-          </div>
-          <Suspense fallback={
-            <div style={{ height: '500px', display: 'flex', alignItems: 'center', justifyContent: 'center', background: 'rgba(0,0,0,0.05)', borderRadius: '12px' }}>
-              <div style={{ color: '#666', fontSize: '14px' }}>Loading 3D visualization...</div>
-            </div>
-          }>
-            <Physics3D className="h-[500px]" />
-          </Suspense>
-        </div>
-      </section>
-      )}
-
-      {/* HOW IT WORKS */}
-      <section id="how-it-works" className="section">
-        <div className="section-header">
-          <h2>How it works</h2>
-          <p>
-            We label building geometry with physics properties from engineering standards. No expensive simulation—just validated data.
-          </p>
-        </div>
-        
-        <div className="steps-grid">
-          {[
-            { num: '01', title: 'Generate', desc: '20+ building archetypes. Office, hospital, warehouse, lab. Procedurally generated with realistic floor plans.' },
-            { num: '02', title: 'Label', desc: '45+ materials with properties from ASHRAE, ITU-R, and ASTM standards. RF attenuation, thermal conductivity, acoustic absorption, surface friction, and more.' },
-            { num: '03', title: 'Encode', desc: '3D UNet learns the mapping from geometry to physics. 11 channels at 0.125m resolution. 8.95 billion voxels trained.' },
-            { num: '04', title: 'Deploy', desc: 'Integrate via REST API, Python SDK, or native plugins for Isaac Sim, Unity, Unreal, and ROS2.' },
-          ].map((step) => (
-            <div key={step.num} className="step">
-              <div className="step-num">{step.num}</div>
-              <h3>{step.title}</h3>
-              <p>{step.desc}</p>
-            </div>
-          ))}
-        </div>
-      </section>
-
-      {/* WHAT YOU GET - TRANSPARENCY SECTION */}
-      <section id="what-you-get" className="section section-gray">
-        <div className="section-header" style={{ maxWidth: '700px' }}>
-          <h2>What you get (and what you don't)</h2>
-          <p>
-            We believe in scoped claims. Here's exactly where PhysForm fits in your workflow.
-          </p>
-        </div>
-        
-        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(320px, 1fr))', gap: '24px', marginBottom: '48px' }}>
-          {/* What PhysForm Provides */}
-          <div style={{ background: '#FFF', border: '1px solid #E5E5E5', borderRadius: '12px', padding: '32px' }}>
-            <div style={{ display: 'flex', alignItems: 'center', gap: '8px', marginBottom: '20px' }}>
-              <div style={{ width: '8px', height: '8px', borderRadius: '50%', background: '#22C55E' }} />
-              <h3 style={{ fontSize: '18px', fontWeight: '600', margin: 0 }}>What PhysForm Provides</h3>
-            </div>
-            <ul style={{ listStyle: 'none', padding: 0, margin: 0 }}>
-              {[
-                'Physics-labeled training environments (45+ materials, 11 channels)',
-                'Cross-platform building generators (Isaac Sim, Unity, Unreal)',
-                'Pre-trained encoder for physics prediction (r=0.74 accuracy)',
-                'Better priors → faster robot learning in simulation',
-                'Standards-based material properties (ASHRAE, ITU-R, ASTM)',
-              ].map((item, i) => (
-                <li key={i} style={{ display: 'flex', gap: '12px', marginBottom: '12px', fontSize: '14px', color: '#444', lineHeight: '1.6' }}>
-                  <span style={{ color: '#22C55E', flexShrink: 0 }}>✓</span>
-                  <span>{item}</span>
-                </li>
-              ))}
-            </ul>
-          </div>
-          
-          {/* What You Provide */}
-          <div style={{ background: '#FFF', border: '1px solid #E5E5E5', borderRadius: '12px', padding: '32px' }}>
-            <div style={{ display: 'flex', alignItems: 'center', gap: '8px', marginBottom: '20px' }}>
-              <div style={{ width: '8px', height: '8px', borderRadius: '50%', background: '#3B82F6' }} />
-              <h3 style={{ fontSize: '18px', fontWeight: '600', margin: 0 }}>What You Provide</h3>
-            </div>
-            <ul style={{ listStyle: 'none', padding: 0, margin: 0 }}>
-              {[
-                'Real-world sensor integration (camera, LiDAR → physics mapping)',
-                'Sim-to-real domain adaptation and fine-tuning',
-                'Deployment integration for your specific robot/use case',
-                'Hardware-specific calibration and testing',
-                'Real-world validation in your target environments',
-              ].map((item, i) => (
-                <li key={i} style={{ display: 'flex', gap: '12px', marginBottom: '12px', fontSize: '14px', color: '#444', lineHeight: '1.6' }}>
-                  <span style={{ color: '#3B82F6', flexShrink: 0 }}>→</span>
-                  <span>{item}</span>
-                </li>
-              ))}
-            </ul>
-          </div>
-        </div>
-        
-        {/* Honest Context */}
-        <div style={{ background: 'linear-gradient(135deg, #F8FAFC 0%, #F1F5F9 100%)', border: '1px solid #E2E8F0', borderRadius: '12px', padding: '32px', maxWidth: '800px', margin: '0 auto' }}>
-          <h3 style={{ fontSize: '16px', fontWeight: '600', marginBottom: '16px', color: '#475569' }}>Honest context on our claims</h3>
-          <div style={{ display: 'grid', gap: '16px' }}>
-            <div style={{ display: 'flex', gap: '12px', fontSize: '14px', color: '#64748B', lineHeight: '1.7' }}>
-              <span style={{ color: '#94A3B8', flexShrink: 0 }}>•</span>
-              <span><strong style={{ color: '#475569' }}>Stats (73%, 40%, r=0.74)</strong> are from simulation testing in NVIDIA Isaac Sim across 10 diverse building types.</span>
-            </div>
-            <div style={{ display: 'flex', gap: '12px', fontSize: '14px', color: '#64748B', lineHeight: '1.7' }}>
-              <span style={{ color: '#94A3B8', flexShrink: 0 }}>•</span>
-              <span><strong style={{ color: '#475569' }}>"Pre-train once, deploy anywhere"</strong> means a better starting point for transfer learning — not zero-shot real-world deployment.</span>
-            </div>
-            <div style={{ display: 'flex', gap: '12px', fontSize: '14px', color: '#64748B', lineHeight: '1.7' }}>
-              <span style={{ color: '#94A3B8', flexShrink: 0 }}>•</span>
-              <span><strong style={{ color: '#475569' }}>Sim-to-real transfer</strong> is an active research area. We provide better priors, not a complete solution.</span>
-            </div>
-            <div style={{ display: 'flex', gap: '12px', fontSize: '14px', color: '#64748B', lineHeight: '1.7' }}>
-              <span style={{ color: '#94A3B8', flexShrink: 0 }}>•</span>
-              <span><strong style={{ color: '#475569' }}>Building physics prediction</strong> works best for common building types (office, hospital) and may require fine-tuning for novel architectures.</span>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      {/* ARCHITECTURE */}
-      <section className="section section-sm section-gray">
-        <div className="architecture">
-          <h2>Where we fit</h2>
-          
-          <div className="arch-stack">
-            <div className="arch-row">
-              <span className="arch-row-label">YOUR APPLICATION</span>
-              <span className="arch-row-detail">Robotics / AR / Smart Building / Digital Twin</span>
-            </div>
-            <div className="arch-row highlight">
-              <span className="arch-row-label">PHYSFORM LAYER</span>
-              <span className="arch-row-detail">RF · Thermal · Acoustic · Friction · 11 Channels</span>
-            </div>
-            <div className="arch-row">
-              <span className="arch-row-label">SIMULATION ENGINE</span>
-              <span className="arch-row-detail">Isaac Sim / Unity / Unreal / ROS2 / MATLAB</span>
-            </div>
-            <div className="arch-row">
-              <span className="arch-row-label">BUILDING GEOMETRY</span>
-              <span className="arch-row-detail">BIM / Floor Plans / USD</span>
-            </div>
-          </div>
-          
-          <p className="arch-footer">We sit between geometry and application. We make buildings readable.</p>
-        </div>
-      </section>
-
-      {/* TEAM */}
-      <section className="section section-sm">
-        <div className="team">
-          <h2>Built by engineers.</h2>
-          <p>We understand both building physics and machine learning.</p>
-          
-          <div className="team-grid">
-            <div className="team-member">
-              <div className="team-avatar">👨‍💻</div>
-              <div className="team-name">Jake Bienkiewicz</div>
-              <div className="team-role">Engineering</div>
-            </div>
-            <div className="team-member">
-              <div className="team-avatar">👩‍💼</div>
-              <div className="team-name">Kate Ferschke</div>
-              <div className="team-role">Communications</div>
+              </div>
             </div>
           </div>
         </div>
       </section>
 
       {/* CTA */}
-      <section className="section section-full section-dark">
-        <div className="cta">
-          <h2>The physics layer for indoor AI.</h2>
-          <p>Early access for teams building with Isaac Sim, Unity, Unreal, ROS2, and more.</p>
-          <EmailCapture dark />
+      <section style={{ padding: '100px 32px', background: '#111', color: '#fff' }}>
+        <div style={{ maxWidth: 620, margin: '0 auto', textAlign: 'center' }}>
+          <div style={{ fontSize: 32, marginBottom: 16 }}>⧆</div>
+          <h2 style={{ fontSize: 38, fontWeight: 700, marginBottom: 20, letterSpacing: -1 }}>
+            Indoor AI breaks without physics.<br />
+            <span style={{ color: '#22c55e' }}>PhysForm is the missing layer.</span>
+          </h2>
+          <p style={{ color: '#888', fontSize: 17, marginBottom: 40, lineHeight: 1.7 }}>
+            Early access for teams building with NVIDIA Isaac Sim, Unity, Unreal, and ROS2.
+          </p>
+          <div style={{ display: 'flex', justifyContent: 'center', marginBottom: 32 }}>
+            <EmailCapture dark />
+          </div>
+          <a href="mailto:jake@physform.com" style={{ 
+            color: '#666', 
+            fontSize: 14,
+            textDecoration: 'none',
+          }}>
+            Or email directly: jake@physform.com
+          </a>
         </div>
       </section>
 
       {/* FOOTER */}
-      <footer className="footer">
-        <div className="footer-inner">
-          <div className="footer-brand">
-            <span className="footer-logo">⬚</span>
-            <span>PhysForm</span>
-            <span className="footer-copy">© 2026 Building Physics Studio LLC</span>
+      <footer style={{ padding: '32px', background: '#fafafa', borderTop: '1px solid #eee' }}>
+        <div style={{
+          maxWidth: 1100,
+          margin: '0 auto',
+          display: 'flex',
+          justifyContent: 'space-between',
+          alignItems: 'center',
+          fontSize: 14,
+          color: '#666',
+          flexWrap: 'wrap',
+          gap: 16,
+        }}>
+          <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
+            <span style={{ fontSize: 18 }}>⧆</span>
+            <span style={{ fontWeight: 600, color: '#111' }}>PhysForm</span>
+            <span style={{ color: '#999', marginLeft: 8 }}>© 2026 Building Physics Studio LLC</span>
           </div>
-          <div className="footer-links">
-            <a href="mailto:jake@physform.com">jake@physform.com</a>
-            <a href="/PhysForm_Technical_White_Paper.html">White Paper</a>
-          </div>
+          <a href="mailto:jake@physform.com" style={{ color: '#666', textDecoration: 'none' }}>
+            jake@physform.com
+          </a>
         </div>
       </footer>
     </div>

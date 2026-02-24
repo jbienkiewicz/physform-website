@@ -34,14 +34,9 @@ const Hero = () => {
         <p className="fade-in fade-in-delay-2 text-center text-lg sm:text-xl md:text-2xl text-white/60 max-w-3xl mx-auto mt-8 leading-relaxed">
           A new layer of building intelligence—for <em className="text-white/80 not-italic">spatial AI</em> that understands more than geometry.
         </p>
-        
-        {/* Vision hint */}
-        <p className="fade-in fade-in-delay-2 text-center text-sm text-white/40 max-w-2xl mx-auto mt-4 tracking-wide">
-          Training data for the built environment—at foundation model scale
-        </p>
 
-        {/* Key Stats */}
-        <div className="fade-in fade-in-delay-3 flex flex-col items-center gap-4 mt-12">
+        {/* Key Stat */}
+        <div className="fade-in fade-in-delay-3 flex justify-center mt-12">
           <div className="glass rounded-2xl px-8 py-6 flex items-center gap-8">
             <div className="text-center">
               <div className="text-4xl md:text-5xl font-bold text-cyan-400 stat-value">73%</div>
@@ -57,13 +52,6 @@ const Hero = () => {
               <div className="text-4xl md:text-5xl font-bold gradient-text stat-value">+40%</div>
               <div className="text-sm text-white/50 mt-1">improvement</div>
             </div>
-          </div>
-          <div className="glass rounded-xl px-6 py-3 flex items-center gap-3">
-            <span className="text-emerald-400 text-lg font-semibold">r = 0.74</span>
-            <span className="text-white/40 text-sm">encoder ↔ ground truth physics correlation</span>
-          </div>
-          <div className="text-xs text-white/30 mt-2">
-            Simulation-validated in NVIDIA Isaac Sim
           </div>
         </div>
 
