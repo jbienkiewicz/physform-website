@@ -119,7 +119,7 @@ function BuildingDiagram({ showPhysics = false }) {
       ctx.fillText('RF Signal:', padding, height - 12);
       const gradientWidth = 80;
       const gradient = ctx.createLinearGradient(padding + 70, 0, padding + 70 + gradientWidth, 0);
-      gradient.addColorStop(0, '#22c55e');
+      gradient.addColorStop(0, '#f59e0b');
       gradient.addColorStop(1, '#ef4444');
       ctx.fillStyle = gradient;
       ctx.fillRect(padding + 70, height - 22, gradientWidth, 12);
@@ -158,10 +158,10 @@ function EmailCapture({ dark = false }) {
         alignItems: 'center',
         gap: 10,
         padding: '14px 20px',
-        background: dark ? 'rgba(34,197,94,0.1)' : '#f0fdf4',
-        border: dark ? '1px solid rgba(34,197,94,0.2)' : '1px solid #bbf7d0',
+        background: dark ? 'rgba(245,158,11,0.1)' : '#fffbeb',
+        border: dark ? '1px solid rgba(245,158,11,0.2)' : '1px solid #fde68a',
         borderRadius: 8,
-        color: dark ? '#4ade80' : '#16a34a',
+        color: dark ? '#fbbf24' : '#d97706',
       }}>
         <Check size={18} />
         <span style={{ fontWeight: 500 }}>We'll be in touch.</span>
@@ -225,7 +225,7 @@ function PhysicsChannelCard({ name, standard, icon }) {
       <div style={{ fontSize: 14, fontWeight: 600, marginBottom: 6, color: '#fff' }}>{name}</div>
       <div style={{ 
         fontSize: 11, 
-        color: '#22c55e', 
+        color: '#f59e0b', 
         fontWeight: 500,
         textTransform: 'uppercase',
         letterSpacing: 0.5,
@@ -315,7 +315,7 @@ export default function PhysFormSite() {
       }}>
         <div style={{ maxWidth: 740 }}>
           <p style={{ 
-            color: '#22c55e', 
+            color: '#f59e0b', 
             fontSize: 13, 
             fontWeight: 600, 
             marginBottom: 20,
@@ -333,7 +333,7 @@ export default function PhysFormSite() {
             letterSpacing: -1.5,
           }}>
             Robots see geometry.<br />
-            <span style={{ color: '#22c55e' }}>PhysForm teaches them physics.</span>
+            <span style={{ color: '#f59e0b' }}>PhysForm teaches them physics.</span>
           </h1>
           
           <p style={{
@@ -397,7 +397,7 @@ export default function PhysFormSite() {
           <div style={{ maxWidth: 800, marginBottom: 56 }}>
             <h2 style={{ fontSize: 38, fontWeight: 700, marginBottom: 20, letterSpacing: -1 }}>
               Indoor spatial AI is emerging.<br />
-              <span style={{ color: '#22c55e' }}>The physics layer is missing.</span>
+              <span style={{ color: '#f59e0b' }}>The physics layer is missing.</span>
             </h2>
             
             <div className="grid-2" style={{
@@ -440,14 +440,14 @@ export default function PhysFormSite() {
             <div style={{
               marginTop: 48,
               padding: '28px 32px',
-              background: 'rgba(34,197,94,0.08)',
-              border: '1px solid rgba(34,197,94,0.2)',
+              background: 'rgba(245,158,11,0.08)',
+              border: '1px solid rgba(245,158,11,0.2)',
               borderRadius: 12,
             }}>
               <p style={{ fontSize: 18, color: '#fff', fontWeight: 500, marginBottom: 8 }}>
                 Indoor AI fails because all current training data is geometry-only.
               </p>
-              <p style={{ fontSize: 16, color: '#22c55e', fontWeight: 600 }}>
+              <p style={{ fontSize: 16, color: '#f59e0b', fontWeight: 600 }}>
                 PhysForm gives robots the missing layer.
               </p>
             </div>
@@ -581,15 +581,15 @@ export default function PhysFormSite() {
           <div style={{
             textAlign: 'center',
             padding: '20px 32px',
-            background: 'rgba(34,197,94,0.1)',
-            border: '1px solid rgba(34,197,94,0.2)',
+            background: 'rgba(245,158,11,0.1)',
+            border: '1px solid rgba(245,158,11,0.2)',
             borderRadius: 10,
             display: 'inline-flex',
             gap: 24,
             margin: '0 auto',
             width: 'fit-content',
           }}>
-            <span style={{ color: '#22c55e', fontWeight: 600, fontSize: 14 }}>Built on engineering standards:</span>
+            <span style={{ color: '#f59e0b', fontWeight: 600, fontSize: 14 }}>Built on engineering standards:</span>
             <span style={{ color: '#888', fontSize: 14 }}>ASHRAE • ITU-R • ASTM</span>
           </div>
         </div>
@@ -600,7 +600,7 @@ export default function PhysFormSite() {
         <div style={{ maxWidth: 1100, margin: '0 auto' }}>
           <div style={{ maxWidth: 600, marginBottom: 56 }}>
             <p style={{ 
-              color: '#22c55e', 
+              color: '#f59e0b', 
               fontSize: 13, 
               fontWeight: 600, 
               marginBottom: 16,
@@ -643,7 +643,7 @@ export default function PhysFormSite() {
               </ul>
               <div style={{ 
                 fontSize: 12, 
-                color: '#22c55e', 
+                color: '#f59e0b', 
                 fontWeight: 600, 
                 textTransform: 'uppercase',
                 letterSpacing: 0.5,
@@ -675,7 +675,7 @@ export default function PhysFormSite() {
               </ul>
               <div style={{ 
                 fontSize: 12, 
-                color: '#22c55e', 
+                color: '#f59e0b', 
                 fontWeight: 600, 
                 textTransform: 'uppercase',
                 letterSpacing: 0.5,
@@ -707,7 +707,7 @@ export default function PhysFormSite() {
               </ul>
               <div style={{ 
                 fontSize: 12, 
-                color: '#22c55e', 
+                color: '#f59e0b', 
                 fontWeight: 600, 
                 textTransform: 'uppercase',
                 letterSpacing: 0.5,
@@ -738,11 +738,11 @@ export default function PhysFormSite() {
             textAlign: 'center',
             marginBottom: 48,
             padding: '40px',
-            background: 'rgba(34,197,94,0.08)',
-            border: '1px solid rgba(34,197,94,0.2)',
+            background: 'rgba(245,158,11,0.08)',
+            border: '1px solid rgba(245,158,11,0.2)',
             borderRadius: 16,
           }}>
-            <div style={{ fontSize: 56, fontWeight: 700, color: '#22c55e', marginBottom: 12 }}>+0.93 dBm</div>
+            <div style={{ fontSize: 56, fontWeight: 700, color: '#f59e0b', marginBottom: 12 }}>+0.93 dBm</div>
             <div style={{ color: '#fff', fontSize: 18, marginBottom: 20 }}>Physics-trained agents maintain better signal</div>
             <div style={{ 
               display: 'flex', 
@@ -813,7 +813,7 @@ export default function PhysFormSite() {
         <div style={{ maxWidth: 1100, margin: '0 auto' }}>
           <div style={{ textAlign: 'center', marginBottom: 64 }}>
             <p style={{ 
-              color: '#22c55e', 
+              color: '#f59e0b', 
               fontSize: 13, 
               fontWeight: 600, 
               marginBottom: 16,
@@ -1026,11 +1026,11 @@ export default function PhysFormSite() {
             
             <div style={{
               padding: '32px',
-              background: 'rgba(34,197,94,0.08)',
-              border: '1px solid rgba(34,197,94,0.2)',
+              background: 'rgba(245,158,11,0.08)',
+              border: '1px solid rgba(245,158,11,0.2)',
               borderRadius: 12,
             }}>
-              <h3 style={{ fontSize: 14, fontWeight: 600, marginBottom: 20, color: '#22c55e', textTransform: 'uppercase', letterSpacing: 1 }}>
+              <h3 style={{ fontSize: 14, fontWeight: 600, marginBottom: 20, color: '#f59e0b', textTransform: 'uppercase', letterSpacing: 1 }}>
                 NVIDIA Needs
               </h3>
               <ul style={{ color: '#fff', fontSize: 15, lineHeight: 2.2, listStyle: 'none' }}>
@@ -1060,7 +1060,7 @@ export default function PhysFormSite() {
               <div key={row.label} style={{ 
                 padding: '20px 28px', 
                 borderBottom: i < 3 ? '1px solid rgba(255,255,255,0.08)' : 'none',
-                background: row.highlight ? '#22c55e' : 'transparent',
+                background: row.highlight ? '#f59e0b' : 'transparent',
                 display: 'flex',
                 justifyContent: 'space-between',
                 alignItems: 'center',
@@ -1160,7 +1160,7 @@ export default function PhysFormSite() {
               Not just MathWorks. Not just one platform. <strong style={{ color: '#111' }}>Everyone building indoor AI.</strong>
             </p>
             
-            <p style={{ fontSize: 20, color: '#22c55e', fontWeight: 700, marginBottom: 32 }}>
+            <p style={{ fontSize: 20, color: '#f59e0b', fontWeight: 700, marginBottom: 32 }}>
               So I built it.
             </p>
             
@@ -1202,7 +1202,7 @@ export default function PhysFormSite() {
           <div style={{ fontSize: 32, marginBottom: 16 }}>⧆</div>
           <h2 style={{ fontSize: 38, fontWeight: 700, marginBottom: 20, letterSpacing: -1 }}>
             Indoor AI breaks without physics.<br />
-            <span style={{ color: '#22c55e' }}>PhysForm is the missing layer.</span>
+            <span style={{ color: '#f59e0b' }}>PhysForm is the missing layer.</span>
           </h2>
           <p style={{ color: '#888', fontSize: 17, marginBottom: 40, lineHeight: 1.7 }}>
             Early access for teams building with NVIDIA Isaac Sim, Unity, Unreal, and ROS2.
