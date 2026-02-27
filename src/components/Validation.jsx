@@ -9,10 +9,10 @@ const Validation = () => {
       statLabel: "physics correlation"
     },
     {
-      title: "RL Validation",
-      description: "Physics-trained agents maintain 5.5 dB better RF signal than geometry-only baselines (p < 0.001, d = 3.95).",
-      stat: "+5.5dB",
-      statLabel: "signal advantage"
+      title: "Holdout Validation",
+      description: "Physics-trained agents outperform geometry-only baselines on 12 unseen buildings (p < 10⁻⁷, d = 1.07).",
+      stat: "80%",
+      statLabel: "physics win rate"
     },
     {
       title: "Building-Level Splits",

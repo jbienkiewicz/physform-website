@@ -39,18 +39,18 @@ const Hero = () => {
         <div className="fade-in fade-in-delay-3 flex justify-center mt-12">
           <div className="glass rounded-2xl px-8 py-6 flex items-center gap-8">
             <div className="text-center">
-              <div className="text-4xl md:text-5xl font-bold text-cyan-400 stat-value">73%</div>
-              <div className="text-sm text-white/50 mt-1">with physics</div>
+              <div className="text-4xl md:text-5xl font-bold text-cyan-400 stat-value">80%</div>
+              <div className="text-sm text-white/50 mt-1">physics win rate</div>
             </div>
             <div className="w-px h-12 bg-white/10" />
             <div className="text-center">
-              <div className="text-4xl md:text-5xl font-bold text-white/30 stat-value">52%</div>
-              <div className="text-sm text-white/50 mt-1">geometry only</div>
+              <div className="text-4xl md:text-5xl font-bold text-emerald-400 stat-value">d=1.07</div>
+              <div className="text-sm text-white/50 mt-1">large effect</div>
             </div>
             <div className="w-px h-12 bg-white/10" />
             <div className="text-center">
-              <div className="text-4xl md:text-5xl font-bold gradient-text stat-value">+40%</div>
-              <div className="text-sm text-white/50 mt-1">improvement</div>
+              <div className="text-4xl md:text-5xl font-bold gradient-text stat-value">p&lt;10⁻⁷</div>
+              <div className="text-sm text-white/50 mt-1">significance</div>
             </div>
           </div>
         </div>

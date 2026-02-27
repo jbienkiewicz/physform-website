@@ -377,7 +377,6 @@ export default function PhysFormSite() {
             { value: '89', label: 'Materials' },
             { value: '11', label: 'Physics Channels' },
             { value: '19', label: 'Archetypes' },
-            { value: '56,000+', label: 'Lines Shipped' },
           ].map((stat) => (
             <div key={stat.label}>
               <div style={{ fontSize: 28, fontWeight: 700, color: '#111', letterSpacing: -0.5 }}>{stat.value}</div>
@@ -699,9 +698,9 @@ export default function PhysFormSite() {
                 Native tools for every major simulation engine.
               </p>
               <ul style={{ color: '#555', fontSize: 13, lineHeight: 2, listStyle: 'none', marginBottom: 20 }}>
-                <li>• Isaac Sim (8,500+ lines)</li>
-                <li>• Unity Editor (5,400+ lines)</li>
-                <li>• Unreal Plugin (4,200+ lines)</li>
+                <li>• Isaac Sim Extension</li>
+                <li>• Unity Editor</li>
+                <li>• Unreal Plugin</li>
                 <li>• ROS2 services</li>
                 <li>• REST API + MATLAB</li>
               </ul>
@@ -897,7 +896,7 @@ export default function PhysFormSite() {
                 fontWeight: 600,
                 color: '#76b900',
               }}>
-                8,500+ Lines · Production Ready
+                Production Ready
               </div>
             </div>
             
@@ -931,9 +930,9 @@ export default function PhysFormSite() {
                 borderRadius: 8,
                 fontSize: 13,
                 fontWeight: 600,
-                color: '#111',
+                color: '#666',
               }}>
-                5,400+ Lines · Production Ready
+                Beta
               </div>
             </div>
             
@@ -969,7 +968,7 @@ export default function PhysFormSite() {
                 fontWeight: 600,
                 color: '#0094ff',
               }}>
-                4,200+ Lines · Production Ready
+                Beta
               </div>
             </div>
           </div>
@@ -1160,64 +1159,37 @@ export default function PhysFormSite() {
         </div>
       </section>
 
-      {/* FOUNDER STORY - New Section */}
-      <section id="founder" style={{ padding: '100px 32px', background: '#fff' }}>
-        <div style={{ maxWidth: 800, margin: '0 auto' }}>
-          <h2 style={{ fontSize: 32, fontWeight: 700, marginBottom: 48, textAlign: 'center', letterSpacing: -0.5 }}>
-            Built by someone who lived in both worlds.
-          </h2>
+      {/* FOUNDER */}
+      <section id="founder" style={{ padding: '80px 32px', background: '#fff' }}>
+        <div style={{ maxWidth: 600, margin: '0 auto', textAlign: 'center' }}>
+          <p style={{ fontSize: 20, color: '#333', lineHeight: 1.6, marginBottom: 32, fontWeight: 500 }}>
+            Built by a team that's lived in both worlds — architecture and simulation.
+          </p>
           
-          <div style={{
-            padding: '48px',
-            background: '#fafafa',
-            borderRadius: 16,
-            border: '1px solid #eee',
+          <div style={{ 
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'center',
+            gap: 16,
           }}>
-            <p style={{ fontSize: 19, color: '#333', lineHeight: 1.8, marginBottom: 24, fontWeight: 500 }}>
-              PhysForm exists because architectural data consistently failed in simulation.
-            </p>
-            
-            <p style={{ fontSize: 16, color: '#555', lineHeight: 1.9, marginBottom: 24 }}>
-              Licensed architect. 10 years at MathWorks building simulation tools. Worked on real estate 
-              construction projects, collaborated across engineering teams, and spent years trying to bridge 
-              the gap between buildings and simulation.
-            </p>
-            
-            <p style={{ fontSize: 16, color: '#555', lineHeight: 1.9, marginBottom: 28 }}>
-              The realization: the whole industry needs physics-labeled indoor environments. 
-              Not just MathWorks. Not just one platform. <strong style={{ color: '#111' }}>Everyone building indoor AI.</strong>
-            </p>
-            
-            <p style={{ fontSize: 20, color: '#f59e0b', fontWeight: 700, marginBottom: 32 }}>
-              So I built it.
-            </p>
-            
-            <div style={{ 
-              borderTop: '1px solid #e5e5e5', 
-              paddingTop: 24,
+            <div style={{
+              width: 48,
+              height: 48,
+              borderRadius: '50%',
+              background: '#111',
               display: 'flex',
               alignItems: 'center',
-              gap: 20,
+              justifyContent: 'center',
+              color: '#fff',
+              fontSize: 16,
+              fontWeight: 700,
             }}>
-              <div style={{
-                width: 56,
-                height: 56,
-                borderRadius: '50%',
-                background: '#111',
-                display: 'flex',
-                alignItems: 'center',
-                justifyContent: 'center',
-                color: '#fff',
-                fontSize: 20,
-                fontWeight: 700,
-              }}>
-                JB
-              </div>
-              <div>
-                <div style={{ fontWeight: 600, fontSize: 16, color: '#111' }}>Jake Bienkiewicz</div>
-                <div style={{ fontSize: 14, color: '#666', marginTop: 2 }}>
-                  Licensed Architect (MA) · 10 years MathWorks · Founder
-                </div>
+              JB
+            </div>
+            <div style={{ textAlign: 'left' }}>
+              <div style={{ fontWeight: 600, fontSize: 15, color: '#111' }}>Jake Bienkiewicz</div>
+              <div style={{ fontSize: 13, color: '#666' }}>
+                Licensed Architect · MathWorks (10 yrs)
               </div>
             </div>
           </div>
