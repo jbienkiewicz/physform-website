@@ -332,8 +332,8 @@ export default function PhysFormSite() {
             marginBottom: 28,
             letterSpacing: -1.5,
           }}>
-            Robots see geometry.<br />
-            <span style={{ color: '#f59e0b' }}>PhysForm teaches them physics.</span>
+            Physics-informed training<br />
+            <span style={{ color: '#f59e0b' }}>for indoor robots.</span>
           </h1>
           
           <p style={{
@@ -343,7 +343,7 @@ export default function PhysFormSite() {
             maxWidth: 640,
             lineHeight: 1.7,
           }}>
-            We make buildings machine-readable — not just geometry, but RF propagation, thermal flow, acoustic absorption, and material physics.
+            Robots trained on physics-labeled environments outperform geometry-only training. We make buildings machine-readable — RF, thermal, acoustic, and material physics.
           </p>
           
           <p style={{
@@ -374,9 +374,9 @@ export default function PhysFormSite() {
           borderTop: '1px solid #eee',
         }}>
           {[
-            { value: '89', label: 'Materials' },
-            { value: '11', label: 'Physics Channels' },
-            { value: '19', label: 'Archetypes' },
+            { value: 'p < 10⁻⁷', label: 'Statistical Significance' },
+            { value: 'd = 1.07', label: 'Effect Size (Large)' },
+            { value: '80%', label: 'Win Rate on Unseen Buildings' },
           ].map((stat) => (
             <div key={stat.label}>
               <div style={{ fontSize: 28, fontWeight: 700, color: '#111', letterSpacing: -0.5 }}>{stat.value}</div>
@@ -698,9 +698,9 @@ export default function PhysFormSite() {
                 Native tools for every major simulation engine.
               </p>
               <ul style={{ color: '#555', fontSize: 13, lineHeight: 2, listStyle: 'none', marginBottom: 20 }}>
-                <li>• Isaac Sim Extension</li>
-                <li>• Unity Editor</li>
-                <li>• Unreal Plugin</li>
+                <li>• <strong>Isaac Sim Building Modeler</strong></li>
+                <li>• Unity Wall Builder</li>
+                <li>• Unreal Wall Builder</li>
                 <li>• ROS2 services</li>
                 <li>• REST API + MATLAB</li>
               </ul>
@@ -883,9 +883,9 @@ export default function PhysFormSite() {
               }}>
                 NVIDIA
               </div>
-              <h3 style={{ fontSize: 24, fontWeight: 700, marginBottom: 12, color: '#111' }}>Isaac Sim</h3>
+              <h3 style={{ fontSize: 24, fontWeight: 700, marginBottom: 12, color: '#111' }}>Isaac Sim Building Modeler</h3>
               <p style={{ color: '#666', fontSize: 14, marginBottom: 24, lineHeight: 1.6 }}>
-                Omniverse extension with full physics metadata. USD export, real-time visualization, Isaac Lab compatible.
+                Draw physics-labeled buildings directly in Omniverse. Multi-layer assemblies, 39 construction types, USD export with full metadata.
               </p>
               <div style={{
                 display: 'inline-block',
