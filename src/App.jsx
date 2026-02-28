@@ -812,7 +812,7 @@ export default function PhysFormSite() {
               textAlign: 'center',
             }}>
               <div style={{ fontSize: 36, fontWeight: 700, color: '#fff', marginBottom: 6 }}>r = 0.74</div>
-              <div style={{ color: '#888', fontSize: 13 }}>Encoder vs ground truth physics</div>
+              <div style={{ color: '#888', fontSize: 13 }}>Encoder correlation (0.88 office, 0.52 retail)</div>
             </div>
             
             {/* Total runs */}
@@ -829,7 +829,7 @@ export default function PhysFormSite() {
           </div>
           
           <p style={{ textAlign: 'center', color: '#555', fontSize: 13, maxWidth: 600, margin: '0 auto' }}>
-            Validated across RF, friction, thermal, and acoustic domains. 
+            RF domain comprehensively validated. Thermal, acoustic, friction demonstrated in Isaac Sim. 
             <a href="/PhysForm_Technical_White_Paper.html" style={{ color: '#f59e0b', marginLeft: 6, textDecoration: 'none' }}>Read the white paper →</a>
           </p>
         </div>
@@ -896,7 +896,7 @@ export default function PhysFormSite() {
                 fontWeight: 600,
                 color: '#76b900',
               }}>
-                Production Ready
+                Integration Ready
               </div>
             </div>
             
@@ -1156,6 +1156,75 @@ export default function PhysFormSite() {
               </div>
             ))}
           </div>
+        </div>
+      </section>
+
+      {/* ROADMAP - What Resources Enable */}
+      <section style={{ padding: '80px 32px', background: '#111' }}>
+        <div style={{ maxWidth: 900, margin: '0 auto' }}>
+          <div style={{ textAlign: 'center', marginBottom: 48 }}>
+            <h2 style={{ fontSize: 32, fontWeight: 700, color: '#fff', marginBottom: 16, letterSpacing: -0.5 }}>
+              Strong foundation. Clear path forward.
+            </h2>
+            <p style={{ color: '#888', fontSize: 16, maxWidth: 600, margin: '0 auto' }}>
+              With resources — compute, capital, team — here's what becomes possible:
+            </p>
+          </div>
+          
+          <div className="grid-3" style={{
+            display: 'grid',
+            gridTemplateColumns: 'repeat(3, 1fr)',
+            gap: 24,
+          }}>
+            <div style={{
+              padding: '28px',
+              background: 'rgba(255,255,255,0.03)',
+              border: '1px solid rgba(255,255,255,0.1)',
+              borderRadius: 12,
+            }}>
+              <div style={{ fontSize: 13, color: '#f59e0b', fontWeight: 600, marginBottom: 12, textTransform: 'uppercase' }}>
+                Encoder Accuracy
+              </div>
+              <div style={{ color: '#fff', fontSize: 15, lineHeight: 1.7 }}>
+                Current: r=0.74 overall (0.88 office, 0.52 retail). 
+                More training data and compute pushes toward 0.90+ across all types.
+              </div>
+            </div>
+            
+            <div style={{
+              padding: '28px',
+              background: 'rgba(255,255,255,0.03)',
+              border: '1px solid rgba(255,255,255,0.1)',
+              borderRadius: 12,
+            }}>
+              <div style={{ fontSize: 13, color: '#f59e0b', fontWeight: 600, marginBottom: 12, textTransform: 'uppercase' }}>
+                Multi-Domain Validation
+              </div>
+              <div style={{ color: '#fff', fontSize: 15, lineHeight: 1.7 }}>
+                RF comprehensively validated. Thermal, acoustic, friction demonstrated. 
+                Full statistical validation across all domains with scale.
+              </div>
+            </div>
+            
+            <div style={{
+              padding: '28px',
+              background: 'rgba(255,255,255,0.03)',
+              border: '1px solid rgba(255,255,255,0.1)',
+              borderRadius: 12,
+            }}>
+              <div style={{ fontSize: 13, color: '#f59e0b', fontWeight: 600, marginBottom: 12, textTransform: 'uppercase' }}>
+                Generator Diversity
+              </div>
+              <div style={{ color: '#fff', fontSize: 15, lineHeight: 1.7 }}>
+                19 archetypes today. Expanding to 50+ with regional variants, 
+                edge cases, and domain-specific configurations.
+              </div>
+            </div>
+          </div>
+          
+          <p style={{ textAlign: 'center', color: '#666', fontSize: 14, marginTop: 32 }}>
+            The technical foundation is validated. The roadmap is clear. We're ready to scale.
+          </p>
         </div>
       </section>
 
