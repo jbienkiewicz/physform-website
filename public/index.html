@@ -1,0 +1,288 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>PhysForm - Physics-Informed Synthetic Data for Indoor AI</title>
+  <meta name="description" content="Generate physics-labeled synthetic datasets for robotics AI. 19 building archetypes, 89 materials, 11 physics channels.">
+  <link rel="stylesheet" href="styles.css">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🔷</text></svg>">
+</head>
+<body>
+  <!-- Navigation -->
+  <nav class="nav">
+    <div class="nav-container">
+      <a href="index.html" class="logo">Phys<span>Form</span></a>
+      <ul class="nav-links">
+        <li><a href="index.html" class="active">Home</a></li>
+        <li><a href="downloads.html">Downloads</a></li>
+        <li><a href="#validation">Validation</a></li>
+        <li><a href="https://github.com/physform" target="_blank">GitHub</a></li>
+      </ul>
+    </div>
+  </nav>
+
+  <!-- Hero Section -->
+  <section class="hero">
+    <div class="hero-content">
+      <span class="hero-badge">🚀 NVIDIA Inception Member</span>
+      <h1>Physics-Informed Synthetic Data for Indoor AI</h1>
+      <p class="hero-tagline">
+        Generate rich, physics-labeled datasets for training indoor robotics and embodied AI. 
+        Parameterized building geometry. Real material properties. Ready for sim-to-real.
+      </p>
+      <div class="hero-cta">
+        <a href="#products" class="btn btn-primary btn-lg">Explore Products</a>
+        <a href="downloads.html" class="btn btn-secondary btn-lg">Download Now</a>
+      </div>
+      
+      <!-- Stats Bar -->
+      <div class="stats-bar">
+        <div class="stat">
+          <div class="stat-value">19</div>
+          <div class="stat-label">Building Archetypes</div>
+        </div>
+        <div class="stat">
+          <div class="stat-value">89</div>
+          <div class="stat-label">Physics Materials</div>
+        </div>
+        <div class="stat">
+          <div class="stat-value">37</div>
+          <div class="stat-label">Assemblies</div>
+        </div>
+        <div class="stat">
+          <div class="stat-value">11</div>
+          <div class="stat-label">Physics Channels</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Products Section -->
+  <section id="products" class="products-section">
+    <div class="container">
+      <div class="section-header">
+        <h2>Our Products</h2>
+        <p>Three ways to generate physics-labeled synthetic data for your AI pipelines</p>
+      </div>
+      
+      <div class="products-grid">
+        <!-- Web Generator -->
+        <div class="product-card">
+          <span class="product-tag new">Browser-Based</span>
+          <div class="product-icon">🌐</div>
+          <h3>Web Generator</h3>
+          <p>Generate physics-labeled datasets directly in your browser. No installation required. 
+             Configure building parameters, preview environments, and export training data instantly.</p>
+          <a href="#" class="btn btn-primary">Try Now →</a>
+        </div>
+        
+        <!-- Unity Package -->
+        <div class="product-card">
+          <span class="product-tag">5,400 Lines</span>
+          <div class="product-icon">🔷</div>
+          <h3>Unity Wall Builder</h3>
+          <p>Build physics-labeled environments in Unity. Procedural wall generation with 
+             accurate material properties, thermal dynamics, and structural assemblies.</p>
+          <a href="downloads.html#unity" class="btn btn-green">Download Package</a>
+        </div>
+        
+        <!-- Isaac Sim -->
+        <div class="product-card">
+          <span class="product-tag">18,497 Lines</span>
+          <div class="product-icon">🎮</div>
+          <h3>Isaac Sim Modeler</h3>
+          <p>Native Omniverse integration for NVIDIA Isaac Sim. Full physics channels, 
+             domain randomization, and direct sensor simulation for robot training.</p>
+          <a href="downloads.html#isaac" class="btn btn-green">Download Extension</a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Validation Section -->
+  <section id="validation" class="validation-section">
+    <div class="container">
+      <div class="section-header">
+        <h2>Scientifically Validated</h2>
+        <p>Our synthetic data shows statistically significant improvements in model performance</p>
+      </div>
+      
+      <div class="validation-grid">
+        <!-- Comprehensive Validation -->
+        <div class="validation-card">
+          <h3>📊 Comprehensive Validation</h3>
+          <div class="validation-metric">
+            <div class="metric-label">Signal Improvement</div>
+            <div class="metric-value">+0.93 dBm</div>
+          </div>
+          <div class="validation-metric">
+            <div class="metric-label">Effect Size (Cohen's d)</div>
+            <div class="metric-value highlight">0.604</div>
+          </div>
+          <p class="p-value">p &lt; 10⁻⁶ — Highly statistically significant</p>
+        </div>
+        
+        <!-- Holdout Validation -->
+        <div class="validation-card">
+          <h3>🎯 Holdout Validation</h3>
+          <div class="validation-metric">
+            <div class="metric-label">Reward Improvement</div>
+            <div class="metric-value">+20.44</div>
+          </div>
+          <div class="validation-metric">
+            <div class="metric-label">Effect Size (Cohen's d)</div>
+            <div class="metric-value highlight">1.07</div>
+          </div>
+          <p class="p-value">p &lt; 10⁻⁷ — Large effect, very high significance</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- How It Works -->
+  <section class="how-it-works">
+    <div class="container">
+      <div class="section-header">
+        <h2>How It Works</h2>
+        <p>From parameterized building models to physics-rich training data</p>
+      </div>
+      
+      <div class="architecture-diagram">
+        <div class="arch-flow">
+          <div class="arch-step">
+            <div class="arch-step-icon">🏗️</div>
+            <h4>Define Archetype</h4>
+            <p>Select from 19 building types with parameterized geometry</p>
+          </div>
+          
+          <span class="arch-arrow">→</span>
+          
+          <div class="arch-step">
+            <div class="arch-step-icon">🧱</div>
+            <h4>Apply Materials</h4>
+            <p>89 physics-labeled materials with real properties</p>
+          </div>
+          
+          <span class="arch-arrow">→</span>
+          
+          <div class="arch-step">
+            <div class="arch-step-icon">📐</div>
+            <h4>Generate Assembly</h4>
+            <p>37 construction assemblies with structural data</p>
+          </div>
+          
+          <span class="arch-arrow">→</span>
+          
+          <div class="arch-step">
+            <div class="arch-step-icon">📡</div>
+            <h4>Export Channels</h4>
+            <p>11 physics channels for multi-modal training</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Physics Channels Detail -->
+  <section class="products-section">
+    <div class="container">
+      <div class="section-header">
+        <h2>11 Physics Channels</h2>
+        <p>Rich multi-modal data for comprehensive robot perception training</p>
+      </div>
+      
+      <div class="products-grid">
+        <div class="product-card">
+          <div class="product-icon">📷</div>
+          <h3>RGB + Depth</h3>
+          <p>High-fidelity visual data with accurate depth maps for perception pipelines.</p>
+        </div>
+        <div class="product-card">
+          <div class="product-icon">🌡️</div>
+          <h3>Thermal</h3>
+          <p>Infrared simulation with material-accurate emissivity and heat transfer.</p>
+        </div>
+        <div class="product-card">
+          <div class="product-icon">📻</div>
+          <h3>RF Propagation</h3>
+          <p>WiFi/radar signal modeling through walls with material absorption.</p>
+        </div>
+        <div class="product-card">
+          <div class="product-icon">🔊</div>
+          <h3>Acoustics</h3>
+          <p>Sound propagation with reflection, absorption, and transmission coefficients.</p>
+        </div>
+        <div class="product-card">
+          <div class="product-icon">🎯</div>
+          <h3>Segmentation</h3>
+          <p>Instance and semantic segmentation masks for supervised learning.</p>
+        </div>
+        <div class="product-card">
+          <div class="product-icon">⚡</div>
+          <h3>Contact Forces</h3>
+          <p>Physical interaction data for manipulation and locomotion training.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- CTA Section -->
+  <section style="text-align: center; padding: 6rem 2rem; background: linear-gradient(180deg, var(--bg-secondary) 0%, var(--bg-primary) 100%);">
+    <div class="container">
+      <h2 style="font-size: 2.5rem; margin-bottom: 1rem;">Ready to Build Better AI?</h2>
+      <p style="color: var(--text-secondary); margin-bottom: 2rem; font-size: 1.25rem;">
+        Start generating physics-informed synthetic data today.
+      </p>
+      <div class="hero-cta">
+        <a href="downloads.html" class="btn btn-green btn-lg">Download Free</a>
+        <a href="mailto:contact@physform.ai" class="btn btn-secondary btn-lg">Contact Us</a>
+      </div>
+    </div>
+  </section>
+
+  <!-- Footer -->
+  <footer class="footer">
+    <div class="footer-content">
+      <div class="footer-brand">
+        <span class="logo">Phys<span>Form</span></span>
+        <p>Physics-informed synthetic data generation for the next generation of indoor robotics and embodied AI.</p>
+      </div>
+      
+      <div class="footer-section">
+        <h4>Products</h4>
+        <ul>
+          <li><a href="#">Web Generator</a></li>
+          <li><a href="downloads.html#unity">Unity Package</a></li>
+          <li><a href="downloads.html#isaac">Isaac Sim Extension</a></li>
+        </ul>
+      </div>
+      
+      <div class="footer-section">
+        <h4>Resources</h4>
+        <ul>
+          <li><a href="#">Documentation</a></li>
+          <li><a href="#">API Reference</a></li>
+          <li><a href="#">Examples</a></li>
+        </ul>
+      </div>
+      
+      <div class="footer-section">
+        <h4>Company</h4>
+        <ul>
+          <li><a href="#">About</a></li>
+          <li><a href="https://github.com/physform">GitHub</a></li>
+          <li><a href="mailto:contact@physform.ai">Contact</a></li>
+        </ul>
+      </div>
+    </div>
+    
+    <div class="footer-bottom">
+      <span>© 2024 PhysForm. All rights reserved.</span>
+      <div class="footer-badges">
+        <span class="badge">🚀 NVIDIA Inception</span>
+      </div>
+    </div>
+  </footer>
+</body>
+</html>

@@ -1,0 +1,324 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Downloads - PhysForm</title>
+  <meta name="description" content="Download PhysForm tools for Unity and Isaac Sim. Generate physics-labeled synthetic data for robotics AI.">
+  <link rel="stylesheet" href="styles.css">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🔷</text></svg>">
+</head>
+<body>
+  <!-- Navigation -->
+  <nav class="nav">
+    <div class="nav-container">
+      <a href="index.html" class="logo">Phys<span>Form</span></a>
+      <ul class="nav-links">
+        <li><a href="index.html">Home</a></li>
+        <li><a href="downloads.html" class="active">Downloads</a></li>
+        <li><a href="index.html#validation">Validation</a></li>
+        <li><a href="https://github.com/physform" target="_blank">GitHub</a></li>
+      </ul>
+    </div>
+  </nav>
+
+  <!-- Downloads Hero -->
+  <section class="downloads-hero">
+    <div class="hero-content">
+      <h1>Download PhysForm Tools</h1>
+      <p class="hero-tagline">
+        Free, open-source tools to generate physics-labeled synthetic data for your AI pipelines.
+      </p>
+    </div>
+  </section>
+
+  <!-- Download Cards -->
+  <section style="padding: 2rem;">
+    <div class="container">
+      <div class="download-sections">
+        
+        <!-- Unity Wall Builder -->
+        <div id="unity" class="download-card unity">
+          <div class="download-info">
+            <h2>🔷 Unity Wall Builder</h2>
+            <p>Procedural physics-labeled environment generation for Unity. Build indoor environments with accurate material properties, thermal dynamics, and structural assemblies.</p>
+            
+            <ul class="features-list">
+              <li>Procedural wall and room generation from building archetypes</li>
+              <li>89 physics-labeled materials with real-world properties</li>
+              <li>37 construction assemblies (walls, floors, ceilings)</li>
+              <li>Thermal simulation with heat transfer modeling</li>
+              <li>RF signal propagation through materials</li>
+              <li>Export to multiple formats (USD, FBX, glTF)</li>
+              <li>Domain randomization tools for training diversity</li>
+              <li>Integration with Unity ML-Agents</li>
+            </ul>
+            
+            <div class="download-meta">
+              <div class="meta-item">
+                <span class="meta-label">Lines of Code</span>
+                <span class="meta-value">5,400</span>
+              </div>
+              <div class="meta-item">
+                <span class="meta-label">Version</span>
+                <span class="meta-value">1.2.0</span>
+              </div>
+              <div class="meta-item">
+                <span class="meta-label">License</span>
+                <span class="meta-value">MIT</span>
+              </div>
+            </div>
+            
+            <div class="download-actions">
+              <a href="#" class="btn btn-green btn-lg">
+                ⬇️ Download .unitypackage
+              </a>
+              <a href="https://github.com/physform/unity-wall-builder" class="btn btn-secondary" target="_blank">
+                View on GitHub
+              </a>
+            </div>
+          </div>
+          
+          <div class="install-section">
+            <h3>📦 Installation</h3>
+            <div class="install-steps">
+              <div class="install-step">
+                <h4>Requirements</h4>
+                <p>Unity 2021.3 LTS or newer. Tested on 2022.3 and 2023.1.</p>
+              </div>
+              <div class="install-step">
+                <h4>Import Package</h4>
+                <p>Double-click the .unitypackage file or drag it into your Unity project.</p>
+              </div>
+              <div class="install-step">
+                <h4>Open Wall Builder</h4>
+                <p>Navigate to <strong>Window → PhysForm → Wall Builder</strong> to open the editor panel.</p>
+              </div>
+              <div class="install-step">
+                <h4>Configure & Generate</h4>
+                <p>Select a building archetype, configure parameters, and click Generate to create your environment.</p>
+              </div>
+            </div>
+            
+            <div style="margin-top: 2rem; padding-top: 1.5rem; border-top: 1px solid var(--border);">
+              <h4 style="margin-bottom: 0.75rem;">Quick Start</h4>
+              <div class="code-block">
+// Create a new wall assembly<br>
+var wall = WallBuilder.Create()<br>
+&nbsp;&nbsp;.WithArchetype("residential")<br>
+&nbsp;&nbsp;.WithMaterial("concrete_8in")<br>
+&nbsp;&nbsp;.WithInsulation("fiberglass_r19")<br>
+&nbsp;&nbsp;.Build();
+              </div>
+            </div>
+          </div>
+        </div>
+        
+        <!-- Isaac Sim Extension -->
+        <div id="isaac" class="download-card isaac">
+          <div class="download-info">
+            <h2>🎮 Isaac Sim Modeler</h2>
+            <p>Native NVIDIA Omniverse extension for Isaac Sim. Full physics channel export, domain randomization, and direct sensor simulation for robot training pipelines.</p>
+            
+            <ul class="features-list">
+              <li>Native Omniverse/USD integration</li>
+              <li>All 11 physics channels supported</li>
+              <li>19 parameterized building archetypes</li>
+              <li>Direct Isaac Sim sensor simulation</li>
+              <li>Replicator-compatible for synthetic data</li>
+              <li>Domain randomization presets</li>
+              <li>ROS 2 bridge integration</li>
+              <li>Multi-robot environment support</li>
+            </ul>
+            
+            <div class="download-meta">
+              <div class="meta-item">
+                <span class="meta-label">Lines of Code</span>
+                <span class="meta-value">18,497</span>
+              </div>
+              <div class="meta-item">
+                <span class="meta-label">Version</span>
+                <span class="meta-value">2.1.0</span>
+              </div>
+              <div class="meta-item">
+                <span class="meta-label">License</span>
+                <span class="meta-value">Apache 2.0</span>
+              </div>
+            </div>
+            
+            <div class="download-actions">
+              <a href="#" class="btn btn-green btn-lg">
+                ⬇️ Download .zip
+              </a>
+              <a href="https://github.com/physform/isaac-sim-modeler" class="btn btn-secondary" target="_blank">
+                View on GitHub
+              </a>
+            </div>
+          </div>
+          
+          <div class="install-section">
+            <h3>📦 Installation</h3>
+            <div class="install-steps">
+              <div class="install-step">
+                <h4>Requirements</h4>
+                <p>NVIDIA Isaac Sim 2023.1.0 or newer. RTX GPU required.</p>
+              </div>
+              <div class="install-step">
+                <h4>Extract Extension</h4>
+                <p>Unzip to your Isaac Sim extensions folder:</p>
+                <div class="code-block">~/.local/share/ov/pkg/isaac_sim-*/exts/</div>
+              </div>
+              <div class="install-step">
+                <h4>Enable Extension</h4>
+                <p>In Isaac Sim, go to <strong>Window → Extensions</strong>, search for "PhysForm", and enable it.</p>
+              </div>
+              <div class="install-step">
+                <h4>Access Modeler</h4>
+                <p>Open via <strong>Window → PhysForm → Indoor Modeler</strong> or use the Python API.</p>
+              </div>
+            </div>
+            
+            <div style="margin-top: 2rem; padding-top: 1.5rem; border-top: 1px solid var(--border);">
+              <h4 style="margin-bottom: 0.75rem;">Python API</h4>
+              <div class="code-block">
+from physform import IndoorModeler<br><br>
+modeler = IndoorModeler()<br>
+scene = modeler.generate(<br>
+&nbsp;&nbsp;archetype="office",<br>
+&nbsp;&nbsp;rooms=8,<br>
+&nbsp;&nbsp;physics_channels=["rgb", "depth", "thermal"]<br>
+)<br>
+scene.export("./output/office_scene.usd")
+              </div>
+            </div>
+          </div>
+        </div>
+        
+      </div>
+    </div>
+  </section>
+
+  <!-- Comparison Table -->
+  <section style="padding: 4rem 2rem; background: var(--bg-secondary);">
+    <div class="container">
+      <div class="section-header">
+        <h2>Compare Packages</h2>
+        <p>Choose the right tool for your workflow</p>
+      </div>
+      
+      <div style="overflow-x: auto; margin-top: 2rem;">
+        <table style="width: 100%; border-collapse: collapse; min-width: 600px;">
+          <thead>
+            <tr style="border-bottom: 2px solid var(--border);">
+              <th style="text-align: left; padding: 1rem; color: var(--text-secondary);">Feature</th>
+              <th style="text-align: center; padding: 1rem;">🔷 Unity</th>
+              <th style="text-align: center; padding: 1rem;">🎮 Isaac Sim</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr style="border-bottom: 1px solid var(--border);">
+              <td style="padding: 1rem;">Building Archetypes</td>
+              <td style="text-align: center; padding: 1rem; color: var(--green);">19</td>
+              <td style="text-align: center; padding: 1rem; color: var(--green);">19</td>
+            </tr>
+            <tr style="border-bottom: 1px solid var(--border);">
+              <td style="padding: 1rem;">Physics Materials</td>
+              <td style="text-align: center; padding: 1rem; color: var(--green);">89</td>
+              <td style="text-align: center; padding: 1rem; color: var(--green);">89</td>
+            </tr>
+            <tr style="border-bottom: 1px solid var(--border);">
+              <td style="padding: 1rem;">Physics Channels</td>
+              <td style="text-align: center; padding: 1rem;">6</td>
+              <td style="text-align: center; padding: 1rem; color: var(--green);">11</td>
+            </tr>
+            <tr style="border-bottom: 1px solid var(--border);">
+              <td style="padding: 1rem;">RTX Ray Tracing</td>
+              <td style="text-align: center; padding: 1rem;">—</td>
+              <td style="text-align: center; padding: 1rem; color: var(--green);">✓</td>
+            </tr>
+            <tr style="border-bottom: 1px solid var(--border);">
+              <td style="padding: 1rem;">ROS 2 Integration</td>
+              <td style="text-align: center; padding: 1rem;">—</td>
+              <td style="text-align: center; padding: 1rem; color: var(--green);">✓</td>
+            </tr>
+            <tr style="border-bottom: 1px solid var(--border);">
+              <td style="padding: 1rem;">ML-Agents Support</td>
+              <td style="text-align: center; padding: 1rem; color: var(--green);">✓</td>
+              <td style="text-align: center; padding: 1rem;">—</td>
+            </tr>
+            <tr style="border-bottom: 1px solid var(--border);">
+              <td style="padding: 1rem;">USD Export</td>
+              <td style="text-align: center; padding: 1rem; color: var(--green);">✓</td>
+              <td style="text-align: center; padding: 1rem; color: var(--green);">✓ (Native)</td>
+            </tr>
+            <tr>
+              <td style="padding: 1rem;">GPU Required</td>
+              <td style="text-align: center; padding: 1rem;">Any</td>
+              <td style="text-align: center; padding: 1rem;">RTX</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <!-- Support Section -->
+  <section style="padding: 4rem 2rem; text-align: center;">
+    <div class="container">
+      <h2 style="margin-bottom: 1rem;">Need Help?</h2>
+      <p style="color: var(--text-secondary); margin-bottom: 2rem; max-width: 600px; margin-left: auto; margin-right: auto;">
+        Check our documentation, browse examples, or reach out to the team.
+      </p>
+      <div class="hero-cta">
+        <a href="#" class="btn btn-secondary">📚 Documentation</a>
+        <a href="https://github.com/physform" class="btn btn-secondary" target="_blank">💬 GitHub Discussions</a>
+        <a href="mailto:support@physform.ai" class="btn btn-secondary">✉️ Email Support</a>
+      </div>
+    </div>
+  </section>
+
+  <!-- Footer -->
+  <footer class="footer">
+    <div class="footer-content">
+      <div class="footer-brand">
+        <span class="logo">Phys<span>Form</span></span>
+        <p>Physics-informed synthetic data generation for the next generation of indoor robotics and embodied AI.</p>
+      </div>
+      
+      <div class="footer-section">
+        <h4>Products</h4>
+        <ul>
+          <li><a href="index.html#products">Web Generator</a></li>
+          <li><a href="#unity">Unity Package</a></li>
+          <li><a href="#isaac">Isaac Sim Extension</a></li>
+        </ul>
+      </div>
+      
+      <div class="footer-section">
+        <h4>Resources</h4>
+        <ul>
+          <li><a href="#">Documentation</a></li>
+          <li><a href="#">API Reference</a></li>
+          <li><a href="#">Examples</a></li>
+        </ul>
+      </div>
+      
+      <div class="footer-section">
+        <h4>Company</h4>
+        <ul>
+          <li><a href="#">About</a></li>
+          <li><a href="https://github.com/physform">GitHub</a></li>
+          <li><a href="mailto:contact@physform.ai">Contact</a></li>
+        </ul>
+      </div>
+    </div>
+    
+    <div class="footer-bottom">
+      <span>© 2024 PhysForm. All rights reserved.</span>
+      <div class="footer-badges">
+        <span class="badge">🚀 NVIDIA Inception</span>
+      </div>
+    </div>
+  </footer>
+</body>
+</html>

@@ -1228,43 +1228,6 @@ export default function PhysFormSite() {
         </div>
       </section>
 
-      {/* FOUNDER */}
-      <section id="founder" style={{ padding: '80px 32px', background: '#fff' }}>
-        <div style={{ maxWidth: 600, margin: '0 auto', textAlign: 'center' }}>
-          <p style={{ fontSize: 20, color: '#333', lineHeight: 1.6, marginBottom: 32, fontWeight: 500 }}>
-            Built by a team that's lived in both worlds — architecture and simulation.
-          </p>
-          
-          <div style={{ 
-            display: 'flex',
-            alignItems: 'center',
-            justifyContent: 'center',
-            gap: 16,
-          }}>
-            <div style={{
-              width: 48,
-              height: 48,
-              borderRadius: '50%',
-              background: '#111',
-              display: 'flex',
-              alignItems: 'center',
-              justifyContent: 'center',
-              color: '#fff',
-              fontSize: 16,
-              fontWeight: 700,
-            }}>
-              JB
-            </div>
-            <div style={{ textAlign: 'left' }}>
-              <div style={{ fontWeight: 600, fontSize: 15, color: '#111' }}>Jake Bienkiewicz</div>
-              <div style={{ fontSize: 13, color: '#666' }}>
-                Licensed Architect · MathWorks (10 yrs)
-              </div>
-            </div>
-          </div>
-        </div>
-      </section>
-
       {/* CTA */}
       <section style={{ padding: '100px 32px', background: '#111', color: '#fff' }}>
         <div style={{ maxWidth: 620, margin: '0 auto', textAlign: 'center' }}>
