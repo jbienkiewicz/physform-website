@@ -294,7 +294,7 @@ export default function PhysFormSite() {
           <a href="#validation" style={{ color: '#666', textDecoration: 'none', fontSize: 14 }}>Validation</a>
           <a href="#how-it-works" style={{ color: '#666', textDecoration: 'none', fontSize: 14 }}>How It Works</a>
           <a href="/PhysForm_Technical_White_Paper.html" style={{ color: '#666', textDecoration: 'none', fontSize: 14 }}>White Paper</a>
-          <a href="mailto:jake@physform.com" style={{
+          <a href="mailto:contact@physform.com" style={{
             padding: '10px 18px',
             background: '#111',
             color: '#fff',
@@ -1242,12 +1242,12 @@ export default function PhysFormSite() {
           <div style={{ display: 'flex', justifyContent: 'center', marginBottom: 32 }}>
             <EmailCapture dark />
           </div>
-          <a href="mailto:jake@physform.com" style={{ 
+          <a href="mailto:contact@physform.com" style={{ 
             color: '#666', 
             fontSize: 14,
             textDecoration: 'none',
           }}>
-            Or email directly: jake@physform.com
+            Or email directly: contact@physform.com
           </a>
         </div>
       </section>
@@ -1268,10 +1268,10 @@ export default function PhysFormSite() {
           <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
             <span style={{ fontSize: 18 }}>⧆</span>
             <span style={{ fontWeight: 600, color: '#111' }}>PhysForm</span>
-            <span style={{ color: '#999', marginLeft: 8 }}>© 2026 Building Physics Studio LLC</span>
+            <span style={{ color: '#999', marginLeft: 8 }}>© 2026 PhysForm</span>
           </div>
-          <a href="mailto:jake@physform.com" style={{ color: '#666', textDecoration: 'none' }}>
-            jake@physform.com
+          <a href="mailto:contact@physform.com" style={{ color: '#666', textDecoration: 'none' }}>
+            contact@physform.com
           </a>
         </div>
       </footer>
